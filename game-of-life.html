@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Conway's Game of Life</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --bg: #0d1117;
+  --panel: #161b22;
+  --panel2: #1c2330;
+  --border: #2d3644;
+  --text: #e6edf3;
+  --muted: #8b949e;
+  --accent: #3fb950;
+  --accent2: #58a6ff;
+  --danger: #f85149;
+}
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 14px 22px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+}
+.brand { display: flex; align-items: baseline; gap: 10px; }
+.brand h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: .3px; }
+.brand span { color: var(--muted); font-size: .85rem; }
+.stats { display: flex; gap: 18px; }
+.stat { text-align: right; }
+.stat .label { font-size: .7rem; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
+.stat .value { font-size: 1.3rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--accent2); }
+.stat .value.live { color: var(--accent); }
+.toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 10px 22px;
+  background: var(--panel2);
+  border-bottom: 1px solid var(--border);
+}
+.group { display: flex; align-items: center; gap: 8px; }
+.group .divider { width: 1px; height: 26px; background: var(--border); }
+button {
+  font: inherit;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 7px 14px;
+  cursor: pointer;
+  transition: background .15s, border-color .15s, transform .05s;
+  user-select: none;
+}
+button:hover { background: #232c3d; border-color: #3d4a5f; }
+button:active { transform: translateY(1px); }
+button.primary { background: #1a3a22; border-color: #2ea043; color: #7ee787; font-weight: 600; }
+button.primary:hover { background: #21512e; }
+button.running { background: #3a2419; border-color: #c0562f; color: #ffa657; }
+button.small { padding: 6px 10px; }
+.control { display: flex; align-items: center; gap: 8px; font-size: .85rem; color: var(--muted); }
+.control input[type=range] { accent-color: var(--accent2); width: 120px; cursor: pointer; }
+.control .readout { min-width: 62px; font-variant-numeric: tabular-nums; color: var(--text); }
+.control input[type=checkbox] { accent-color: var(--accent); cursor: pointer; }
+.patterns {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 22px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+}
+.patterns .hint { font-size: .75rem; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-right: 6px; }
+.chip {
+  font-size: .82rem;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--panel2);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: all .15s;
+}
+.chip:hover { border-color: var(--accent2); color: var(--accent2); background: #12233a; }
+.board-wrap { flex: 1; overflow: auto; display: grid; place-items: center; padding: 18px; }
+canvas#board {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  touch-action: none;
+  cursor: crosshair;
+  image-rendering: pixelated;
+  max-width: none;
+}
+footer {
+  padding: 8px 22px;
+  font-size: .78rem;
+  color: var(--muted);
+  background: var(--panel);
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+footer kbd {
+  background: var(--panel2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-size: .72rem;
+  font-family: inherit;
+}
+@media (max-width: 700px) {
+  .stats { width: 100%; justify-content: flex-start; }
+  .stat { text-align: left; }
+  .toolbar, .patterns { padding: 10px 14px; }
+  .board-wrap { padding: 10px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>Conway's Game of Life</h1>
+    <span>cellular automaton &middot; B3/S23</span>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="label">Generation</div><div class="value" id="genCount">0</div></div>
+    <div class="stat"><div class="label">Population</div><div class="value live" id="popCount">0</div></div>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="group">
+    <button id="playBtn" class="primary">&#9654; Play</button>
+    <button id="stepBtn">Step</button>
+  </div>
+  <div class="group"><div class="divider"></div></div>
+  <div class="group">
+    <button id="clearBtn">Clear</button>
+    <button id="randomBtn">Randomize</button>
+  </div>
+  <div class="group"><div class="divider"></div></div>
+  <div class="control">
+    <span>Speed</span>
+    <input type="range" id="speed" min="1" max="60" value="12">
+    <span class="readout" id="speedOut">12 gen/s</span>
+  </div>
+  <div class="group"><div class="divider"></div></div>
+  <div class="control">
+    <span>Zoom</span>
+    <button id="zoomOut" class="small">&minus;</button>
+    <input type="range" id="zoom" min="2" max="40" value="8">
+    <button id="zoomIn" class="small">+</button>
+    <button id="fitBtn" class="small">Fit</button>
+    <span class="readout" id="zoomOut2">8 px/cell</span>
+  </div>
+  <div class="group"><div class="divider"></div></div>
+  <label class="control"><input type="checkbox" id="wrap" checked> Wrap edges</label>
+</div>
+
+<div class="patterns">
+  <span class="hint">Patterns</span>
+  <button class="chip" data-pattern="glider">Glider</button>
+  <button class="chip" data-pattern="lwss">Spaceship</button>
+  <button class="chip" data-pattern="pulsar">Pulsar</button>
+  <button class="chip" data-pattern="pentadecathlon">Pentadecathlon</button>
+  <button class="chip" data-pattern="rpentomino">R-pentomino</button>
+  <button class="chip" data-pattern="acorn">Acorn</button>
+  <button class="chip" data-pattern="gun">Gosper Glider Gun</button>
+</div>
+
+<div class="board-wrap">
+  <canvas id="board"></canvas>
+</div>
+
+<footer>
+  <span><b>Draw:</b> drag with the mouse (or touch)</span>
+  <span><b>Erase:</b> right-click drag</span>
+  <span><kbd>Space</kbd> play/pause</span>
+  <span><kbd>N</kbd> step</span>
+  <span><kbd>C</kbd> clear</span>
+  <span><kbd>R</kbd> randomize</span>
+  <span><kbd>+/-</kbd> zoom</span>
+</footer>
+
+<script>
+'use strict';
+
+const COLS = 140, ROWS = 90;
+let grid = new Uint8Array(COLS * ROWS);
+let next = new Uint8Array(COLS * ROWS);
+let gen = 0, population = 0;
+let running = false;
+let speed = 12;
+let cellCss = 8;
+let rafId = null, lastT = 0, acc = 0;
+
+const canvas = document.getElementById('board');
+const ctx = canvas.getContext('2d');
+const genEl = document.getElementById('genCount');
+const popEl = document.getElementById('popCount');
+const playBtn = document.getElementById('playBtn');
+const speedEl = document.getElementById('speed');
+const speedOut = document.getElementById('speedOut');
+const zoomEl = document.getElementById('zoom');
+const zoomOutLabel = document.getElementById('zoomOut2');
+const wrapEl = document.getElementById('wrap');
+
+function idx(x, y) { return y * COLS + x; }
+
+function countPopulation() {
+  let p = 0;
+  for (let i = 0; i < grid.length; i++) p += grid[i];
+  population = p;
+}
+
+function updateStats() {
+  genEl.textContent = gen;
+  popEl.textContent = population;
+}
+
+function step() {
+  const wrap = wrapEl.checked;
+  for (let y = 0; y < ROWS; y++) {
+    for (let x = 0; x < COLS; x++) {
+      let n = 0;
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          if (dx === 0 && dy === 0) continue;
+          let nx = x + dx, ny = y + dy;
+          if (wrap) {
+            nx = (nx + COLS) % COLS;
+            ny = (ny + ROWS) % ROWS;
+          } else if (nx < 0 || ny < 0 || nx >= COLS || ny >= ROWS) {
+            continue;
+          }
+          n += grid[ny * COLS + nx];
+        }
+      }
+      const i = y * COLS + x;
+      next[i] = grid[i] ? (n === 2 || n === 3 ? 1 : 0) : (n === 3 ? 1 : 0);
+    }
+  }
+  const t = grid; grid = next; next = t;
+  gen++;
+  countPopulation();
+}
+
+function render() {
+  const dpr = window.devicePixelRatio || 1;
+  const dcell = Math.max(1, Math.round(cellCss * dpr));
+  const W = COLS * dcell, H = ROWS * dcell;
+  if (canvas.width !== W || canvas.height !== H) {
+    canvas.width = W;
+    canvas.height = H;
+    canvas.style.width = (W / dpr) + 'px';
+    canvas.style.height = (H / dpr) + 'px';
+  }
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = '#10151d';
+  ctx.fillRect(0, 0, W, H);
+
+  if (dcell >= 5) {
+    ctx.fillStyle = 'rgba(61, 74, 95, 0.45)';
+    for (let x = 0; x <= COLS; x++) ctx.fillRect(x * dcell, 0, 1, H);
+    for (let y = 0; y <= ROWS; y++) ctx.fillRect(0, y * dcell, W, 1);
+  }
+
+  ctx.fillStyle = '#3fb950';
+  const pad = dcell >= 7 ? 1 : 0;
+  const s = dcell - pad * 2;
+  for (let y = 0; y < ROWS; y++) {
+    const row = y * COLS;
+    for (let x = 0; x < COLS; x++) {
+      if (grid[row + x]) ctx.fillRect(x * dcell + pad, y * dcell + pad, s, s);
+    }
+  }
+}
+
+function loop(t) {
+  if (!running) return;
+  const dt = Math.min(100, t - lastT);
+  lastT = t;
+  acc += dt;
+  const interval = 1000 / speed;
+  let n = 0;
+  while (acc >= interval && n < 8) { step(); acc -= interval; n++; }
+  if (n === 8) acc = 0;
+  render();
+  updateStats();
+  rafId = requestAnimationFrame(loop);
+}
+
+function play() {
+  if (running) return;
+  running = true;
+  playBtn.innerHTML = '&#10074;&#10074; Pause';
+  playBtn.classList.remove('primary');
+  playBtn.classList.add('running');
+  lastT = performance.now();
+  acc = 0;
+  rafId = requestAnimationFrame(loop);
+}
+
+function pause() {
+  running = false;
+  if (rafId) cancelAnimationFrame(rafId);
+  rafId = null;
+  playBtn.innerHTML = '&#9654; Play';
+  playBtn.classList.remove('running');
+  playBtn.classList.add('primary');
+}
+
+function clearGrid() {
+  grid.fill(0);
+  gen = 0;
+  population = 0;
+  updateStats();
+  render();
+}
+
+function randomize(density) {
+  for (let i = 0; i < grid.length; i++) grid[i] = Math.random() < density ? 1 : 0;
+  gen = 0;
+  countPopulation();
+  updateStats();
+  render();
+}
+
+function setZoom(px) {
+  cellCss = Math.max(2, Math.min(40, px));
+  zoomEl.value = cellCss;
+  zoomOutLabel.textContent = cellCss + ' px/cell';
+  render();
+}
+
+function fitZoom() {
+  const wrap = document.querySelector('.board-wrap');
+  const availW = wrap.clientWidth - 40;
+  const availH = wrap.clientHeight - 40;
+  const fit = Math.floor(Math.min(availW / COLS, availH / ROWS));
+  setZoom(Math.max(2, fit));
+}
+
+const PATTERNS = {
+  glider: ['.O.', '..O', 'OOO'],
+  lwss: ['.O..O', 'O....', 'O...O', 'OOOO.'],
+  pulsar: [
+    '..OOO...OOO..',
+    '.............',
+    'O....O.O....O',
+    'O....O.O....O',
+    'O....O.O....O',
+    '..OOO...OOO..',
+    '.............',
+    '..OOO...OOO..',
+    'O....O.O....O',
+    'O....O.O....O',
+    'O....O.O....O',
+    '.............',
+    '..OOO...OOO..'
+  ],
+  pentadecathlon: ['..O....O..', 'OO.OOOO.OO', '..O....O..'],
+  rpentomino: ['.OO', 'OO.', '.O.'],
+  acorn: ['.O.....', '...O...', 'OO..OOO'],
+  gun: [
+    '........................O...........',
+    '......................O.O...........',
+    '............OO......OO............OO',
+    '...........O...O....OO............OO',
+    'OO........O.....O...OO..............',
+    'OO........O...O.OO....O.O...........',
+    '..........O.....O.......O...........',
+    '...........O...O....................',
+    '............OO......................'
+  ]
+};
+
+function placePattern(name) {
+  const rows = PATTERNS[name];
+  const h = rows.length;
+  const w = Math.max(...rows.map(r => r.length));
+  const ox = Math.max(0, Math.floor((COLS - w) / 2));
+  const oy = Math.max(0, Math.floor((ROWS - h) / 2));
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const c = rows[y][x] || '.';
+      grid[idx(ox + x, oy + y)] = c === 'O' ? 1 : 0;
+    }
+  }
+  countPopulation();
+  updateStats();
+  render();
+}
+
+let painting = false;
+let paintValue = 1;
+let lastCell = null;
+
+function cellFromEvent(e) {
+  const rect = canvas.getBoundingClientRect();
+  const x = Math.floor((e.clientX - rect.left) / rect.width * COLS);
+  const y = Math.floor((e.clientY - rect.top) / rect.height * ROWS);
+  if (x < 0 || y < 0 || x >= COLS || y >= ROWS) return null;
+  return [x, y];
+}
+
+function paintCell(x, y) {
+  const i = idx(x, y);
+  if (grid[i] === paintValue) return;
+  grid[i] = paintValue;
+  countPopulation();
+}
+
+function paintLine(x0, y0, x1, y1) {
+  const dx = Math.abs(x1 - x0), dy = Math.abs(y1 - y0);
+  const sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
+  let err = dx - dy;
+  for (;;) {
+    paintCell(x0, y0);
+    if (x0 === x1 && y0 === y1) break;
+    const e2 = 2 * err;
+    if (e2 > -dy) { err -= dy; x0 += sx; }
+    if (e2 < dx) { err += dx; y0 += sy; }
+  }
+}
+
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+canvas.addEventListener('pointerdown', e => {
+  const c = cellFromEvent(e);
+  if (!c) return;
+  canvas.setPointerCapture(e.pointerId);
+  painting = true;
+  paintValue = (e.button === 2) ? 0 : (grid[idx(c[0], c[1])] ? 0 : 1);
+  lastCell = c;
+  paintCell(c[0], c[1]);
+  updateStats();
+  if (!running) render();
+});
+
+canvas.addEventListener('pointermove', e => {
+  if (!painting) return;
+  const c = cellFromEvent(e);
+  if (!c) return;
+  paintLine(lastCell[0], lastCell[1], c[0], c[1]);
+  lastCell = c;
+  updateStats();
+  if (!running) render();
+});
+
+function endPaint() {
+  painting = false;
+  lastCell = null;
+}
+canvas.addEventListener('pointerup', endPaint);
+canvas.addEventListener('pointercancel', endPaint);
+
+playBtn.addEventListener('click', () => running ? pause() : play());
+document.getElementById('stepBtn').addEventListener('click', () => {
+  pause();
+  step();
+  render();
+  updateStats();
+});
+document.getElementById('clearBtn').addEventListener('click', clearGrid);
+document.getElementById('randomBtn').addEventListener('click', () => randomize(0.28));
+speedEl.addEventListener('input', () => {
+  speed = Number(speedEl.value);
+  speedOut.textContent = speed + ' gen/s';
+});
+zoomEl.addEventListener('input', () => setZoom(Number(zoomEl.value)));
+document.getElementById('zoomIn').addEventListener('click', () => setZoom(cellCss + 2));
+document.getElementById('zoomOut').addEventListener('click', () => setZoom(cellCss - 2));
+document.getElementById('fitBtn').addEventListener('click', fitZoom);
+document.querySelectorAll('.chip').forEach(chip => {
+  chip.addEventListener('click', () => placePattern(chip.dataset.pattern));
+});
+
+window.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  switch (e.key) {
+    case ' ':
+      e.preventDefault();
+      running ? pause() : play();
+      break;
+    case 'n': case 'N':
+      pause(); step(); render(); updateStats();
+      break;
+    case 'c': case 'C': clearGrid(); break;
+    case 'r': case 'R': randomize(0.28); break;
+    case '+': case '=': setZoom(cellCss + 2); break;
+    case '-': case '_': setZoom(cellCss - 2); break;
+  }
+});
+
+let resizeTimer = null;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => { if (!running) render(); }, 100);
+});
+
+randomize(0.2);
+fitZoom();
+</script>
+</body>
+</html>
