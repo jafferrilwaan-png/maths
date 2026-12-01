@@ -3,19 +3,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KFC - Finger Lickin' Good</title>
+<title>DV Collection — Royal Indian Dresses & Premium Jewellery</title>
+<meta name="description" content="Shop exclusive Indian bridal sarees, handcrafted kurtis, designer lehengas, dupattas, and luxury gold-plated jewellery at DV Collection. Fast pan-India delivery.">
+<link rel="icon" href="https://dvcollection.in/dv-logo.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
 :root {
---ink: #111111;
---paper: #FFF8E7;
---red: #E4002B;
---yellow: #FFC91F;
---cyan: #6FE7DD;
+--ink: #1B0F10;
+--paper: #FFF6E9;
+--maroon: #8E1F2F;
+--gold: #F2B705;
 --pink: #FF90E8;
---lime: #B8F135;
+--teal: #6FE7DD;
+--rose: #FFD9E8;
 --shadow: 6px 6px 0 var(--ink);
 --shadow-sm: 4px 4px 0 var(--ink);
 --border: 3px solid var(--ink);
@@ -28,7 +30,7 @@ color: var(--ink);
 background: var(--paper);
 overflow-x: hidden;
 }
-h1, h2, h3, .logo, .btn, .badge, .stat-number, .menu-price {
+h1, h2, h3, .logo, .btn, .badge, .stat-number, .price {
 font-family: 'Archivo Black', sans-serif;
 text-transform: uppercase;
 letter-spacing: .02em;
@@ -36,7 +38,7 @@ letter-spacing: .02em;
 
 /* ---------- Header ---------- */
 .header {
-background: var(--yellow);
+background: var(--gold);
 border-bottom: var(--border);
 position: sticky; top: 0; z-index: 1000;
 }
@@ -45,15 +47,14 @@ max-width: 1200px; margin: 0 auto; padding: 14px 20px;
 display: flex; justify-content: space-between; align-items: center; gap: 16px;
 }
 .logo {
-font-size: 1.8rem; color: var(--ink); text-decoration: none;
+font-size: 1.6rem; color: var(--ink); text-decoration: none;
 display: flex; align-items: center; gap: 10px;
 }
 .logo-icon {
-width: 44px; height: 44px; background: var(--red); color: #fff;
-border: var(--border); box-shadow: var(--shadow-sm);
-display: flex; align-items: center; justify-content: center;
-font-size: 1.3rem; transform: rotate(-6deg);
+width: 44px; height: 44px; border: var(--border); box-shadow: var(--shadow-sm);
+overflow: hidden; background: #fff; transform: rotate(-6deg); flex-shrink: 0;
 }
+.logo-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .nav-links { display: flex; list-style: none; gap: 22px; }
 .nav-links a {
 text-decoration: none; color: var(--ink); font-weight: 700; font-size: 1rem;
@@ -62,14 +63,14 @@ padding: 4px 8px; border: 3px solid transparent;
 .nav-links a:hover { background: #fff; border: var(--border); box-shadow: var(--shadow-sm); }
 .btn {
 display: inline-block; text-decoration: none; cursor: pointer;
-background: var(--red); color: #fff;
+background: var(--maroon); color: #fff;
 border: var(--border); box-shadow: var(--shadow);
 padding: 12px 24px; font-size: 1rem;
 transition: transform .15s ease, box-shadow .15s ease;
 }
 .btn:hover { transform: translate(2px, 2px); box-shadow: 4px 4px 0 var(--ink); }
 .btn:active { transform: translate(6px, 6px); box-shadow: 0 0 0 var(--ink); }
-.btn-yellow { background: var(--yellow); color: var(--ink); }
+.btn-gold { background: var(--gold); color: var(--ink); }
 .btn-white { background: #fff; color: var(--ink); }
 .mobile-menu-btn {
 display: none; background: #fff; border: var(--border); box-shadow: var(--shadow-sm);
@@ -82,40 +83,38 @@ min-height: calc(100vh - 74px);
 display: flex; align-items: center; justify-content: center;
 position: relative; overflow: hidden;
 background:
-repeating-linear-gradient(0deg, transparent 0 39px, rgba(17,17,17,.08) 39px 42px),
-repeating-linear-gradient(90deg, transparent 0 39px, rgba(17,17,17,.08) 39px 42px),
-var(--cyan);
+repeating-linear-gradient(0deg, transparent 0 39px, rgba(27,15,16,.08) 39px 42px),
+repeating-linear-gradient(90deg, transparent 0 39px, rgba(27,15,16,.08) 39px 42px),
+var(--rose);
 padding: 120px 20px 90px;
 text-align: center;
 }
-.hero-content { position: relative; z-index: 10; max-width: 950px; }
+.hero-content { position: relative; z-index: 10; max-width: 980px; }
 .hero-sticker {
 display: inline-block; background: #fff; border: var(--border); box-shadow: var(--shadow-sm);
 padding: 6px 16px; font-weight: 700; font-size: .95rem; transform: rotate(-3deg);
 margin-bottom: 26px;
 }
 .hero h1 {
-font-size: clamp(3rem, 9vw, 6.5rem); line-height: 1.02; margin-bottom: 24px;
+font-size: clamp(2.6rem, 8vw, 5.8rem); line-height: 1.05; margin-bottom: 24px;
 color: var(--ink);
-text-shadow: 5px 5px 0 #fff, 8px 8px 0 var(--red);
+text-shadow: 5px 5px 0 #fff, 8px 8px 0 var(--maroon);
 }
-.hero h1 .accent { color: var(--red); text-shadow: 5px 5px 0 #fff, 8px 8px 0 var(--ink); }
+.hero h1 .accent { color: var(--maroon); text-shadow: 5px 5px 0 #fff, 8px 8px 0 var(--gold); }
 .hero p {
-font-size: clamp(1.1rem, 2.5vw, 1.5rem); font-weight: 500; margin-bottom: 36px;
-max-width: 640px; margin-left: auto; margin-right: auto;
+font-size: clamp(1.05rem, 2.4vw, 1.4rem); font-weight: 500; margin-bottom: 36px;
+max-width: 700px; margin-left: auto; margin-right: auto;
 background: #fff; border: var(--border); box-shadow: var(--shadow);
 display: inline-block; padding: 12px 22px;
 }
 .hero-buttons { display: flex; gap: 22px; justify-content: center; flex-wrap: wrap; margin-top: 10px; }
-.hero-blob {
-position: absolute; border: var(--border);
-}
-.blob-1 { width: 130px; height: 130px; background: var(--pink); border-radius: 50%; top: 12%; left: 8%; transform: rotate(12deg); }
-.blob-2 { width: 100px; height: 100px; background: var(--lime); bottom: 14%; right: 9%; border-radius: 12px; transform: rotate(-10deg); }
-.blob-3 { width: 70px; height: 70px; background: var(--yellow); top: 20%; right: 16%; border-radius: 50%; }
-.hero-star { position: absolute; font-size: 3.4rem; animation: spin 14s linear infinite; }
-.star-1 { top: 14%; right: 30%; }
-.star-2 { bottom: 12%; left: 20%; animation-direction: reverse; }
+.hero-blob { position: absolute; border: var(--border); }
+.blob-1 { width: 130px; height: 130px; background: var(--teal); border-radius: 50%; top: 12%; left: 7%; transform: rotate(12deg); }
+.blob-2 { width: 100px; height: 100px; background: var(--gold); bottom: 14%; right: 8%; border-radius: 12px; transform: rotate(-10deg); }
+.blob-3 { width: 70px; height: 70px; background: var(--pink); top: 18%; right: 15%; border-radius: 50%; }
+.hero-star { position: absolute; font-size: 3.2rem; animation: spin 14s linear infinite; }
+.star-1 { top: 13%; right: 30%; }
+.star-2 { bottom: 12%; left: 18%; animation-direction: reverse; }
 @keyframes spin { from { transform: rotate(0); } to { transform: rotate(360deg); } }
 .scroll-indicator {
 position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%);
@@ -130,141 +129,125 @@ border-bottom: var(--border); padding: 12px 0;
 }
 .marquee-track {
 display: flex; gap: 48px; white-space: nowrap; width: max-content;
-animation: scroll-left 22s linear infinite;
+animation: scroll-left 24s linear infinite;
 font-family: 'Archivo Black', sans-serif; text-transform: uppercase; font-size: 1.05rem;
 }
-.marquee-track span:nth-child(even) { color: var(--yellow); }
+.marquee-track span:nth-child(even) { color: var(--gold); }
 @keyframes scroll-left { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 
-/* ---------- About ---------- */
-.about { padding: 100px 20px; background: var(--paper); }
-.about-container {
-max-width: 1200px; margin: 0 auto;
-display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center;
-}
-.about-image {
-width: 100%; height: 440px; border: var(--border); box-shadow: 10px 10px 0 var(--ink);
-overflow: hidden; background: #fff; transform: rotate(-1.5deg);
-}
-.about-image img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.about-content h2 {
-font-size: clamp(2rem, 5vw, 3rem); margin-bottom: 24px;
-background: var(--yellow); display: inline-block;
-padding: 4px 14px; border: var(--border); box-shadow: var(--shadow);
-transform: rotate(-1deg);
-}
-.about-content p { font-size: 1.15rem; margin-bottom: 18px; font-weight: 500; }
-.about-features { display: flex; gap: 24px; margin-top: 30px; flex-wrap: wrap; }
-.feature {
-display: flex; flex-direction: column; align-items: center; gap: 10px;
-padding: 18px 16px; background: #fff; border: var(--border); box-shadow: var(--shadow-sm);
-transition: transform .15s ease, box-shadow .15s ease;
-}
-.feature:nth-child(1) { transform: rotate(-2deg); background: var(--pink); }
-.feature:nth-child(2) { transform: rotate(1.5deg); background: var(--cyan); }
-.feature:nth-child(3) { transform: rotate(-1deg); background: var(--lime); }
-.feature:hover { transform: rotate(0) translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); }
-.feature-icon {
-width: 48px; height: 48px; background: #fff; border: var(--border);
-display: flex; align-items: center; justify-content: center; font-size: 1.4rem;
-}
-.feature span { font-size: .9rem; font-weight: 700; }
-
-/* ---------- Menu ---------- */
-.menu { padding: 100px 20px; background: var(--red); border-top: var(--border); border-bottom: var(--border); }
-.menu-container { max-width: 1200px; margin: 0 auto; }
+/* ---------- Categories ---------- */
+.categories { padding: 100px 20px; background: var(--paper); }
+.categories-container { max-width: 1200px; margin: 0 auto; }
 .section-title { text-align: center; margin-bottom: 60px; }
 .section-title h2 {
-font-size: clamp(2.2rem, 6vw, 3.4rem); color: var(--ink);
-background: #fff; display: inline-block; padding: 6px 20px;
+font-size: clamp(2rem, 5.5vw, 3.2rem);
+background: var(--gold); display: inline-block; padding: 6px 20px;
 border: var(--border); box-shadow: 8px 8px 0 var(--ink); transform: rotate(-1.5deg);
 }
 .section-title p {
-color: #fff; font-size: 1.2rem; font-weight: 700; margin-top: 18px;
-display: inline-block; background: var(--ink); padding: 4px 14px; transform: rotate(1deg);
+margin-top: 18px; font-size: 1.15rem; font-weight: 700;
+display: inline-block; background: var(--ink); color: var(--paper);
+padding: 4px 14px; transform: rotate(1deg);
 }
-.menu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 36px; }
-.menu-card {
+.cat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 30px; }
+.cat-card {
+display: block; text-decoration: none; color: var(--ink);
 background: #fff; border: var(--border); box-shadow: 8px 8px 0 var(--ink);
 overflow: hidden; transition: transform .15s ease, box-shadow .15s ease;
 }
-.menu-card:hover { transform: translate(-4px, -4px) rotate(-.5deg); box-shadow: 12px 12px 0 var(--ink); }
-.menu-image { width: 100%; height: 220px; overflow: hidden; border-bottom: var(--border); position: relative; background: var(--paper); }
-.menu-image img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cat-card:nth-child(odd) { transform: rotate(-1deg); }
+.cat-card:nth-child(even) { transform: rotate(1deg); }
+.cat-card:hover { transform: rotate(0) translate(-4px, -4px); box-shadow: 12px 12px 0 var(--ink); }
+.cat-image { height: 200px; overflow: hidden; border-bottom: var(--border); background: var(--rose); }
+.cat-image img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cat-card h3 { font-size: 1.1rem; padding: 16px; }
+.cat-card p { font-size: .9rem; font-weight: 700; padding: 0 16px 16px; color: var(--maroon); }
+
+/* ---------- Products ---------- */
+.products { padding: 100px 20px; background: var(--maroon); border-top: var(--border); border-bottom: var(--border); }
+.products .section-title h2 { background: #fff; }
+.products .section-title p { background: var(--gold); color: var(--ink); }
+.product-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 36px; }
+.product-card {
+background: #fff; border: var(--border); box-shadow: 8px 8px 0 var(--ink);
+overflow: hidden; transition: transform .15s ease, box-shadow .15s ease;
+display: flex; flex-direction: column;
+}
+.product-card:hover { transform: translate(-4px, -4px) rotate(-.5deg); box-shadow: 12px 12px 0 var(--ink); }
+.product-image { width: 100%; height: 260px; overflow: hidden; border-bottom: var(--border); position: relative; background: var(--paper); }
+.product-image img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .badge {
 position: absolute; top: 14px; right: 14px;
-background: var(--yellow); color: var(--ink);
+background: var(--gold); color: var(--ink);
 padding: 5px 12px; font-size: .8rem; transform: rotate(4deg);
 border: var(--border); box-shadow: var(--shadow-sm);
 }
-.menu-info { padding: 22px; }
-.menu-info h3 { font-size: 1.35rem; margin-bottom: 8px; }
-.menu-info p { color: #444; margin-bottom: 16px; font-weight: 500; }
-.menu-meta { display: flex; justify-content: space-between; align-items: center; }
-.menu-price {
-font-size: 1.3rem; background: var(--cyan); color: var(--ink);
+.product-info { padding: 22px; display: flex; flex-direction: column; flex: 1; }
+.product-info h3 { font-size: 1.1rem; margin-bottom: 8px; line-height: 1.35; }
+.product-meta { display: flex; justify-content: space-between; align-items: center; margin-top: auto; gap: 10px; flex-wrap: wrap; }
+.price {
+font-size: 1.2rem; background: var(--teal); color: var(--ink);
 border: var(--border); padding: 4px 12px; box-shadow: var(--shadow-sm);
 }
-.menu-rating { color: var(--ink); font-size: 1rem; letter-spacing: 2px; }
-
-/* ---------- Stats ---------- */
-.stats { padding: 100px 20px; background: var(--yellow); }
-.stats-container {
-max-width: 1200px; margin: 0 auto;
-display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 36px;
+.price s { font-family: 'Space Grotesk', sans-serif; font-size: .85rem; opacity: .6; margin-left: 6px; }
+.tag {
+display: inline-block; font-size: .8rem; font-weight: 700;
+background: var(--rose); border: var(--border); padding: 2px 10px; margin-top: 10px; align-self: flex-start;
 }
-.stat-item {
-padding: 34px 24px; background: #fff; border: var(--border); box-shadow: 8px 8px 0 var(--ink);
+
+/* ---------- Why ---------- */
+.why { padding: 100px 20px; background: var(--paper); }
+.why-container { max-width: 1200px; margin: 0 auto; }
+.why-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 36px; }
+.why-card {
+padding: 34px 24px; border: var(--border); box-shadow: 8px 8px 0 var(--ink);
 text-align: center; transition: transform .15s ease, box-shadow .15s ease;
 }
-.stat-item:nth-child(odd) { transform: rotate(-1deg); }
-.stat-item:nth-child(even) { transform: rotate(1deg); background: var(--pink); }
-.stat-item:hover { transform: rotate(0) translate(-3px, -3px); box-shadow: 12px 12px 0 var(--ink); }
-.stat-icon { font-size: 2.4rem; margin-bottom: 12px; }
-.stat-number { font-size: 3rem; margin-bottom: 8px; }
-.stat-label { font-size: 1.05rem; font-weight: 700; text-transform: uppercase; }
+.why-card:nth-child(1) { background: var(--gold); transform: rotate(-1deg); }
+.why-card:nth-child(2) { background: var(--teal); transform: rotate(1deg); }
+.why-card:nth-child(3) { background: var(--pink); transform: rotate(-1deg); }
+.why-card:nth-child(4) { background: var(--rose); transform: rotate(1deg); }
+.why-card:hover { transform: rotate(0) translate(-3px, -3px); box-shadow: 12px 12px 0 var(--ink); }
+.why-icon { font-size: 2.4rem; margin-bottom: 12px; }
+.why-card h3 { font-size: 1.15rem; margin-bottom: 8px; }
+.why-card p { font-weight: 500; font-size: .98rem; }
+
+/* ---------- CTA ---------- */
+.cta { padding: 90px 20px; background: var(--ink); color: var(--paper); text-align: center; }
+.cta h2 {
+font-size: clamp(2rem, 5vw, 3rem); color: var(--gold);
+margin-bottom: 18px; display: inline-block; transform: rotate(-1deg);
+}
+.cta p { font-size: 1.15rem; margin-bottom: 32px; font-weight: 500; }
 
 /* ---------- Footer ---------- */
-.footer { background: var(--ink); color: var(--paper); padding: 80px 20px 40px; }
+.footer { background: var(--paper); border-top: var(--border); padding: 70px 20px 40px; }
 .footer-container { max-width: 1200px; margin: 0 auto; }
 .footer-top {
 display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-gap: 40px; margin-bottom: 60px;
+gap: 40px; margin-bottom: 50px;
 }
-.footer-logo { font-size: 2.2rem; color: var(--yellow); display: flex; align-items: center; gap: 10px; }
+.footer-logo { font-size: 2rem; display: flex; align-items: center; gap: 10px; }
 .footer-logo-icon {
-width: 48px; height: 48px; background: var(--red); color: #fff; border: 3px solid var(--paper);
-display: flex; align-items: center; justify-content: center;
-font-size: 1.4rem; transform: rotate(-6deg);
+width: 48px; height: 48px; border: var(--border); box-shadow: var(--shadow-sm);
+overflow: hidden; background: #fff; transform: rotate(-6deg);
 }
-.footer-tagline { font-size: 1.1rem; margin: 18px 0 20px; font-weight: 500; }
+.footer-logo-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.footer-tagline { font-size: 1.05rem; margin: 18px 0 20px; font-weight: 500; }
 .footer-column h3 {
-font-size: 1.1rem; margin-bottom: 20px; color: var(--yellow);
-display: inline-block; border-bottom: 3px solid var(--pink); padding-bottom: 4px;
+font-size: 1.05rem; margin-bottom: 20px;
+display: inline-block; border-bottom: 3px solid var(--maroon); padding-bottom: 4px;
 }
 .footer-column ul { list-style: none; }
 .footer-column ul li { margin-bottom: 12px; }
-.footer-column ul li a {
-color: #ddd; text-decoration: none; font-weight: 500;
-}
-.footer-column ul li a:hover { color: var(--yellow); }
-.social-links { display: flex; gap: 14px; }
-.social-link {
-width: 46px; height: 46px; background: var(--paper); color: var(--ink);
-border: 3px solid var(--paper); box-shadow: 4px 4px 0 var(--pink);
-display: flex; align-items: center; justify-content: center;
-text-decoration: none; font-weight: 700; transition: transform .15s ease, box-shadow .15s ease;
-}
-.social-link:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--pink); }
+.footer-column ul li a { color: #444; text-decoration: none; font-weight: 500; }
+.footer-column ul li a:hover { color: var(--maroon); }
 .footer-bottom {
-border-top: 3px solid #444; padding-top: 30px;
+border-top: 3px solid var(--ink); padding-top: 26px;
 display: flex; justify-content: space-between; align-items: center;
 flex-wrap: wrap; gap: 20px;
 }
-.copyright { font-size: .95rem; color: #aaa; }
-.footer-credits { display: flex; gap: 20px; }
-.footer-credits a { color: #aaa; text-decoration: none; font-size: .95rem; }
-.footer-credits a:hover { color: var(--yellow); }
+.copyright { font-size: .95rem; color: #666; }
 
 /* ---------- Reveal ---------- */
 .reveal { opacity: 0; transform: translateY(30px); transition: opacity .5s ease, transform .5s ease; }
@@ -274,15 +257,13 @@ flex-wrap: wrap; gap: 20px;
 @media (max-width: 900px) {
 .nav-links { display: none; }
 .mobile-menu-btn { display: block; }
-.about-container { grid-template-columns: 1fr; gap: 44px; }
-.about-image { height: 340px; }
 }
 @media (max-width: 560px) {
 .hero { padding: 90px 16px 80px; }
-.hero h1 { text-shadow: 3px 3px 0 #fff, 5px 5px 0 var(--red); }
+.hero h1 { text-shadow: 3px 3px 0 #fff, 5px 5px 0 var(--maroon); }
 .hero-buttons .btn { width: 100%; text-align: center; }
 .blob-1, .blob-3, .star-2 { display: none; }
-.stats-container, .menu-grid { grid-template-columns: 1fr; }
+.cat-grid, .product-grid, .why-grid { grid-template-columns: 1fr; }
 .footer-bottom { flex-direction: column; text-align: center; }
 }
 </style>
@@ -290,15 +271,15 @@ flex-wrap: wrap; gap: 20px;
 <body>
 <header class="header">
 <div class="nav-container">
-<a href="#" class="logo"><span class="logo-icon">K</span>KFC</a>
+<a href="https://dvcollection.in" class="logo"><span class="logo-icon"><img src="https://dvcollection.in/dv-logo.jpg" alt="DV Collection logo"></span>DV Collection</a>
 <nav><ul class="nav-links">
 <li><a href="#home">Home</a></li>
-<li><a href="#about">About</a></li>
-<li><a href="#menu">Menu</a></li>
-<li><a href="#stats">Stats</a></li>
-<li><a href="#contact">Contact</a></li>
+<li><a href="#categories">Categories</a></li>
+<li><a href="#featured">Featured</a></li>
+<li><a href="#why">Why Us</a></li>
+<li><a href="https://dvcollection.in/tracking">Track</a></li>
 </ul></nav>
-<a href="#order" class="btn">Order Now</a>
+<a href="https://dvcollection.in/products" class="btn">Shop Now</a>
 <button class="mobile-menu-btn" aria-label="Menu">&#9776;</button>
 </div>
 </header>
@@ -310,161 +291,183 @@ flex-wrap: wrap; gap: 20px;
 <div class="hero-star star-1">&#10022;</div>
 <div class="hero-star star-2">&#10022;</div>
 <div class="hero-content">
-<div class="hero-sticker">&#9733; Est. 1930 &mdash; 11 Secret Herbs &amp; Spices &#9733;</div>
-<h1>Finger<br>Lickin' <span class="accent">Good</span></h1>
-<p>Experience the world-famous taste of KFC. Bold flavor, zero compromise.</p>
+<div class="hero-sticker">&#9733; Royal Indian Dresses &amp; Premium Jewellery &#9733;</div>
+<h1>Dress Like<br><span class="accent">Royalty</span> Every Day</h1>
+<p>Exclusive bridal sarees, handcrafted kurtis, designer lehengas &amp; luxury gold-plated jewellery &mdash; with fast pan-India delivery.</p>
 <div class="hero-buttons">
-<a href="#menu" class="btn btn-white">View Menu</a>
-<a href="#order" class="btn">Order Now</a>
+<a href="#featured" class="btn btn-white">Shop Featured</a>
+<a href="https://dvcollection.in/products" class="btn">Browse All Products</a>
 </div>
 </div>
-<a href="#about" class="scroll-indicator">&#9660; Scroll Down</a>
+<a href="#categories" class="scroll-indicator">&#9660; Scroll Down</a>
 </section>
 
 <div class="marquee" aria-hidden="true">
 <div class="marquee-track">
-<span>Original Recipe</span><span>&#9733;</span><span>Hot Wings</span><span>&#9733;</span><span>Zinger Burger</span><span>&#9733;</span><span>Popcorn Chicken</span><span>&#9733;</span><span>Twister Wrap</span><span>&#9733;</span>
-<span>Original Recipe</span><span>&#9733;</span><span>Hot Wings</span><span>&#9733;</span><span>Zinger Burger</span><span>&#9733;</span><span>Popcorn Chicken</span><span>&#9733;</span><span>Twister Wrap</span><span>&#9733;</span>
+<span>Free Delivery</span><span>&#9733;</span><span>Bridal Sarees</span><span>&#9733;</span><span>Designer Lehengas</span><span>&#9733;</span><span>Handcrafted Kurtis</span><span>&#9733;</span><span>Temple Jewellery</span><span>&#9733;</span>
+<span>Free Delivery</span><span>&#9733;</span><span>Bridal Sarees</span><span>&#9733;</span><span>Designer Lehengas</span><span>&#9733;</span><span>Handcrafted Kurtis</span><span>&#9733;</span><span>Temple Jewellery</span><span>&#9733;</span>
 </div>
 </div>
 
-<section class="about" id="about">
-<div class="about-container">
-<div class="about-image reveal">
-<img src="https://images.unsplash.com/photo-1599490659213-e2b982c28c43?w=800&h=600&fit=crop" alt="KFC Chicken">
-</div>
-<div class="about-content">
-<h2>About KFC</h2>
-<p>Founded by Colonel Harland Sanders in 1930, KFC has been serving the world's most famous fried chicken for over 90 years.</p>
-<p>Our secret blend of 11 herbs and spices has made KFC a global phenomenon, loved by millions in over 145 countries worldwide.</p>
-<div class="about-features">
-<div class="feature reveal"><div class="feature-icon">&#128274;</div><span>Secret Recipe</span></div>
-<div class="feature reveal"><div class="feature-icon">&#10003;</div><span>Quality</span></div>
-<div class="feature reveal"><div class="feature-icon">&#127757;</div><span>Worldwide</span></div>
-</div>
-</div>
-</div>
-</section>
-
-<section class="menu" id="menu">
-<div class="menu-container">
+<section class="categories" id="categories">
+<div class="categories-container">
 <div class="section-title">
-<h2>Our Menu</h2>
-<p>Delicious KFC Specialties</p>
+<h2>Shop By Category</h2>
+<p>Pick your royal style</p>
 </div>
-<div class="menu-grid">
-<div class="menu-card reveal">
-<div class="menu-image"><img src="https://images.unsplash.com/photo-1626078297422-533f88423962?w=400&h=300&fit=crop" alt="Chicken"><span class="badge">Signature</span></div>
-<div class="menu-info">
-<h3>Original Recipe</h3>
-<p>Colonel's secret 11 herbs &amp; spices</p>
-<div class="menu-meta"><span class="menu-price">$12.99</span><span class="menu-rating">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
+<div class="cat-grid">
+<a class="cat-card reveal" href="https://dvcollection.in/shop/lehenga">
+<div class="cat-image"><img src="https://czwqukuxydrgaofurngs.supabase.co/storage/v1/object/public/dv-images/img-1788436966000-vzp5k.jpg" alt="Bridal Lehengas"></div>
+<h3>Bridal Lehengas</h3>
+<p>Shop Now &rarr;</p>
+</a>
+<a class="cat-card reveal" href="https://dvcollection.in/shop/silk-sarees">
+<div class="cat-image"><img src="https://czwqukuxydrgaofurngs.supabase.co/storage/v1/object/public/dv-images/img-1794198005597-1a5u3k.jpg" alt="Silk Sarees"></div>
+<h3>Silk Sarees</h3>
+<p>Shop Now &rarr;</p>
+</a>
+<a class="cat-card reveal" href="https://dvcollection.in/shop/cotton-kurtis">
+<div class="cat-image"><img src="https://czwqukuxydrgaofurngs.supabase.co/storage/v1/object/public/dv-images/img-1791887894834-m7n6oa.jpg" alt="Cotton Kurtis &amp; Sets"></div>
+<h3>Cotton Kurtis &amp; Sets</h3>
+<p>Shop Now &rarr;</p>
+</a>
+<a class="cat-card reveal" href="https://dvcollection.in/shop/anarkali-sets">
+<div class="cat-image"><img src="https://czwqukuxydrgaofurngs.supabase.co/storage/v1/object/public/dv-images/img-1793040102304-z84dv.jpg" alt="Anarkali Sets"></div>
+<h3>Anarkali Sets</h3>
+<p>Shop Now &rarr;</p>
+</a>
+<a class="cat-card reveal" href="https://dvcollection.in/shop/partywear-gowns">
+<div class="cat-image"><img src="https://czwqukuxydrgaofurngs.supabase.co/storage/v1/object/public/dv-images/img-1792874057528-7ygfu.jpg" alt="Partywear Gowns"></div>
+<h3>Partywear Gowns</h3>
+<p>Shop Now &rarr;</p>
+</a>
+<a class="cat-card reveal" href="https://dvcollection.in/shop/jewellery">
+<div class="cat-image"><img src="https://czwqukuxydrgaofurngs.supabase.co/storage/v1/object/public/dv-images/img-1788028833540-3ypjds.jpg" alt="Jewellery"></div>
+<h3>Jewellery</h3>
+<p>Shop Now &rarr;</p>
+</a>
+<a class="cat-card reveal" href="https://dvcollection.in/shop/kurtis">
+<div class="cat-image"><img src="https://czwqukuxydrgaofurngs.supabase.co/storage/v1/object/public/dv-images/img-1793040318468-05hlww.jpg" alt="Kurtis"></div>
+<h3>Kurtis</h3>
+<p>Shop Now &rarr;</p>
+</a>
+<a class="cat-card reveal" href="https://dvcollection.in/categories">
+<div class="cat-image"><img src="https://dvcollection.in/dv-logo.jpg" alt="All categories"></div>
+<h3>All Categories</h3>
+<p>Explore Everything &rarr;</p>
+</a>
 </div>
 </div>
-<div class="menu-card reveal">
-<div class="menu-image"><img src="https://images.unsplash.com/photo-1568278182961-844463513427?w=400&h=300&fit=crop" alt="Wings"><span class="badge">Spicy</span></div>
-<div class="menu-info">
-<h3>Hot Wings</h3>
-<p>Spicy crispy wings</p>
-<div class="menu-meta"><span class="menu-price">$10.99</span><span class="menu-rating">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
+</section>
+
+<section class="products" id="featured">
+<div class="categories-container">
+<div class="section-title">
+<h2>Featured Picks</h2>
+<p>Hot from the boutique</p>
+</div>
+<div class="product-grid">
+<div class="product-card reveal">
+<div class="product-image"><img src="https://czwqukuxydrgaofurngs.supabase.co/storage/v1/object/public/dv-images/img-1788436966000-vzp5k.jpg" alt="Designer Lehenga"><span class="badge">20% OFF</span></div>
+<div class="product-info">
+<h3>Designer Lehenga</h3>
+<div class="product-meta"><span class="price">&#8377;1,749 <s>&#8377;2,199</s></span></div>
+<span class="tag">Free Delivery &bull; Designer Collection</span>
 </div>
 </div>
-<div class="menu-card reveal">
-<div class="menu-image"><img src="https://images.unsplash.com/photo-1571091718767-18b5b1457add?w=400&h=300&fit=crop" alt="Burger"><span class="badge">New</span></div>
-<div class="menu-info">
-<h3>Zinger Burger</h3>
-<p>Spicy chicken fillet</p>
-<div class="menu-meta"><span class="menu-price">$8.99</span><span class="menu-rating">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
+<div class="product-card reveal">
+<div class="product-image"><img src="https://czwqukuxydrgaofurngs.supabase.co/storage/v1/object/public/dv-images/img-1791887894834-m7n6oa.jpg" alt="Cotton Kurtis"><span class="badge">25% OFF</span></div>
+<div class="product-info">
+<h3>Cotton Kurtis</h3>
+<div class="product-meta"><span class="price">&#8377;1,649 <s>&#8377;2,199</s></span></div>
+<span class="tag">Free Delivery &bull; Boutique Exclusive</span>
 </div>
 </div>
-<div class="menu-card reveal">
-<div class="menu-image"><img src="https://images.unsplash.com/photo-1625944022799-41813d129841?w=400&h=300&fit=crop" alt="Strips"></div>
-<div class="menu-info">
-<h3>Tender Strips</h3>
-<p>Juicy chicken strips</p>
-<div class="menu-meta"><span class="menu-price">$9.99</span><span class="menu-rating">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
+<div class="product-card reveal">
+<div class="product-image"><img src="https://czwqukuxydrgaofurngs.supabase.co/storage/v1/object/public/dv-images/img-1793040318468-05hlww.jpg" alt="Kurti Set"><span class="badge">30% OFF</span></div>
+<div class="product-info">
+<h3>Cotton Kurtis &amp; Sets</h3>
+<div class="product-meta"><span class="price">&#8377;699 <s>&#8377;999</s></span></div>
+<span class="tag">Free Delivery &bull; Multiple Sizes</span>
 </div>
 </div>
-<div class="menu-card reveal">
-<div class="menu-image"><img src="https://images.unsplash.com/photo-1603360946369-dc9bb6258143?w=400&h=300&fit=crop" alt="Popcorn"><span class="badge">Popular</span></div>
-<div class="menu-info">
-<h3>Popcorn Chicken</h3>
-<p>Bite-sized pieces</p>
-<div class="menu-meta"><span class="menu-price">$7.99</span><span class="menu-rating">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
+<div class="product-card reveal">
+<div class="product-image"><img src="https://czwqukuxydrgaofurngs.supabase.co/storage/v1/object/public/dv-images/img-1792006024581-0ssb1.jpg" alt="Kids Lehenga Choli Set"></div>
+<div class="product-info">
+<h3>Kids Lehenga Choli Set</h3>
+<div class="product-meta"><span class="price">&#8377;1,299</span></div>
+<span class="tag">Kids Ethnic Wear</span>
 </div>
 </div>
-<div class="menu-card reveal">
-<div class="menu-image"><img src="https://images.unsplash.com/photo-1553322391-945a33323793?w=400&h=300&fit=crop" alt="Wrap"></div>
-<div class="menu-info">
-<h3>Twister Wrap</h3>
-<p>Wrapped goodness</p>
-<div class="menu-meta"><span class="menu-price">$8.49</span><span class="menu-rating">&#9733;&#9733;&#9733;&#9733;&#9733;</span></div>
+<div class="product-card reveal">
+<div class="product-image"><img src="https://czwqukuxydrgaofurngs.supabase.co/storage/v1/object/public/dv-images/img-1791615184177-uhnnx.jpg" alt="Handcrafted Boutique Saree"></div>
+<div class="product-info">
+<h3>Handcrafted Boutique Saree</h3>
+<div class="product-meta"><span class="price">&#8377;899</span></div>
+<span class="tag">Traditional &bull; Handcrafted</span>
+</div>
+</div>
+<div class="product-card reveal">
+<div class="product-image"><img src="https://czwqukuxydrgaofurngs.supabase.co/storage/v1/object/public/dv-images/img-1793039417634-xuus9o.jpg" alt="Vichitra Silk Gown"></div>
+<div class="product-info">
+<h3>Vichitra Silk Maggam Work Gown</h3>
+<div class="product-meta"><span class="price">&#8377;1,159</span></div>
+<span class="tag">Flared Gown &bull; With Dupatta</span>
 </div>
 </div>
 </div>
 </div>
 </section>
 
-<section class="stats" id="stats">
-<div class="stats-container">
-<div class="stat-item reveal"><div class="stat-icon">&#127757;</div><div class="stat-number">145+</div><div class="stat-label">Countries</div></div>
-<div class="stat-item reveal"><div class="stat-icon">&#127976;</div><div class="stat-number">24K+</div><div class="stat-label">Restaurants</div></div>
-<div class="stat-item reveal"><div class="stat-icon">&#128197;</div><div class="stat-number">1930</div><div class="stat-label">Founded</div></div>
-<div class="stat-item reveal"><div class="stat-icon">&#128273;</div><div class="stat-number">11</div><div class="stat-label">Secret Spices</div></div>
+<section class="why" id="why">
+<div class="why-container">
+<div class="section-title">
+<h2>Why DV Collection</h2>
+<p>The boutique India trusts</p>
+</div>
+<div class="why-grid">
+<div class="why-card reveal"><div class="why-icon">&#128666;</div><h3>Pan-India Delivery</h3><p>Fast, reliable shipping across India &mdash; free on eligible orders.</p></div>
+<div class="why-card reveal"><div class="why-icon">&#10024;</div><h3>Handcrafted Quality</h3><p>Boutique-selected fabrics, maggam work &amp; premium finishes.</p></div>
+<div class="why-card reveal"><div class="why-icon">&#128085;</div><h3>Inclusive Sizing</h3><p>From XS to 4XL+ &mdash; royal fits for every body.</p></div>
+<div class="why-card reveal"><div class="why-icon">&#127873;</div><h3>Deals &amp; Coupons</h3><p>Regular seasonal offers &mdash; grab the latest coupons.</p></div>
+</div>
 </div>
 </section>
 
-<footer class="footer" id="contact">
+<section class="cta">
+<h2>Ready To Look Royal?</h2>
+<p>Explore the full collection of sarees, lehengas, kurtis &amp; jewellery.</p>
+<a href="https://dvcollection.in/products" class="btn btn-gold">Shop The Collection</a>
+</section>
+
+<footer class="footer">
 <div class="footer-container">
 <div class="footer-top">
 <div class="footer-brand">
-<div class="footer-logo"><span class="footer-logo-icon">K</span>KFC</div>
-<p class="footer-tagline">Finger Lickin' Good since 1930</p>
-<div class="social-links">
-<a href="#" class="social-link">f</a>
-<a href="#" class="social-link">t</a>
-<a href="#" class="social-link">ig</a>
-<a href="#" class="social-link">yt</a>
-</div>
+<div class="footer-logo"><span class="footer-logo-icon"><img src="https://dvcollection.in/dv-logo.jpg" alt="DV Collection logo"></span>DV Collection</div>
+<p class="footer-tagline">Royal Indian Dresses &amp; Premium Jewellery Boutique.</p>
 </div>
 <div class="footer-column">
-<h3>Quick Links</h3>
+<h3>Shop</h3>
 <ul>
-<li><a href="#home">Home</a></li>
-<li><a href="#about">About</a></li>
-<li><a href="#menu">Menu</a></li>
-<li><a href="#stats">Stats</a></li>
-<li><a href="#contact">Contact</a></li>
+<li><a href="https://dvcollection.in/products">All Products</a></li>
+<li><a href="https://dvcollection.in/categories">Categories</a></li>
+<li><a href="https://dvcollection.in/coupons">Coupons</a></li>
+<li><a href="https://dvcollection.in/shop/bridal-wear">Bridal Wear</a></li>
+<li><a href="https://dvcollection.in/shop/jewellery">Jewellery</a></li>
 </ul>
 </div>
 <div class="footer-column">
-<h3>Menu</h3>
+<h3>Help</h3>
 <ul>
-<li><a href="#">Chicken</a></li>
-<li><a href="#">Burgers</a></li>
-<li><a href="#">Wraps</a></li>
-<li><a href="#">Sides</a></li>
-<li><a href="#">Desserts</a></li>
-</ul>
-</div>
-<div class="footer-column">
-<h3>Support</h3>
-<ul>
-<li><a href="#">Service</a></li>
-<li><a href="#">Feedback</a></li>
-<li><a href="#">Careers</a></li>
-<li><a href="#">Franchising</a></li>
-<li><a href="#">Nutrition</a></li>
+<li><a href="https://dvcollection.in/tracking">Track Order</a></li>
+<li><a href="https://dvcollection.in/terms">Terms</a></li>
+<li><a href="https://dvcollection.in">Home</a></li>
 </ul>
 </div>
 </div>
 <div class="footer-bottom">
-<div class="copyright">&copy; 2024 KFC. All Rights Reserved.</div>
-<div class="footer-credits">
-<a href="#">Privacy</a>
-<a href="#">Terms</a>
-<a href="#">Cookies</a>
-</div>
+<div class="copyright">&copy; 2024 DV Collection. All Rights Reserved.</div>
 </div>
 </div>
 </footer>
