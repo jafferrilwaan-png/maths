@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<title>Event Horizon Orbit — Creative Clock</title>
+<style>
+  :root {
+    --gold: #ffd166;
+    --pink: #ff5fa2;
+    --cyan: #37e6ff;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #05030d;
+  }
+
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    color: #e8e6f5;
+  }
+
+  #scene {
+    display: block;
+    width: 100vw;
+    height: 100vh;
+    cursor: grab;
+    touch-action: none;
+  }
+  #scene.dragging { cursor: grabbing; }
+
+  .hud {
+    position: fixed;
+    top: 18px;
+    left: 18px;
+    z-index: 10;
+    padding: 14px 18px 12px;
+    border-radius: 12px;
+    background: rgba(5, 3, 13, 0.62);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    user-select: none;
+    pointer-events: none;
+  }
+
+  .hud .title {
+    font-size: 11px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: rgba(232, 230, 245, 0.55);
+    margin-bottom: 6px;
+  }
+
+  .hud .time {
+    font-size: 30px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.06em;
+    line-height: 1.1;
+    text-shadow: 0 0 18px rgba(120, 90, 255, 0.45);
+  }
+
+  .hud .dots {
+    display: flex;
+    gap: 14px;
+    margin-top: 10px;
+    align-items: center;
+  }
+
+  .hud .dot-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(232, 230, 245, 0.6);
+  }
+
+  .hud .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex: none;
+  }
+
+  .dot--hour   { background: var(--gold); box-shadow: 0 0 10px var(--gold); }
+  .dot--minute { background: var(--pink); box-shadow: 0 0 10px var(--pink); }
+  .dot--second { background: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .hint {
+    position: fixed;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    color: rgba(232, 230, 245, 0.38);
+    pointer-events: none;
+    user-select: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hint::after { content: " · motion reduced"; }
+  }
+</style>
+</head>
+<body>
+
+<canvas
+  id="scene"
+  role="img"
+  aria-label="Event Horizon Orbit clock, loading current time"
+  aria-describedby="scene-description"
+></canvas>
+
+<p id="scene-description" class="sr-only">
+  A creative analog clock styled as a black hole. Three glowing orbit hands show
+  the current hour, minute, and second around a black event horizon. Drag with
+  the mouse to rotate the whole scene.
+</p>
+
+<div class="hud" aria-hidden="false">
+  <div class="title">Event Horizon Orbit</div>
+  <div class="time" id="hud-time" role="timer" aria-live="off">--:--:--</div>
+  <div class="dots">
+    <span class="dot-item"><span class="dot dot--hour"></span>Hour</span>
+    <span class="dot-item"><span class="dot dot--minute"></span>Min</span>
+    <span class="dot-item"><span class="dot dot--second"></span>Sec</span>
+  </div>
+</div>
+
+<div class="hint" aria-hidden="true">Drag to rotate the event horizon</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const canvas = document.getElementById("scene");
+  const ctx = canvas.getContext("2d", { alpha: false });
+  const hudTime = document.getElementById("hud-time");
+
+  const TAU = Math.PI * 2;
+  const HOUR_ANGLE = TAU / 12;
+
+  const COLOR = {
+    hour: "#ffd166",
+    minute: "#ff5fa2",
+    second: "#37e6ff"
+  };
+
+  const reduceMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let reducedMotion = reduceMotionQuery.matches;
+  reduceMotionQuery.addEventListener("change", (e) => {
+    reducedMotion = e.matches;
+    if (!reducedMotion && running) lastFrame = performance.now();
+  });
+
+  let W = 0, H = 0, CX = 0, CY = 0;
+  let scale = 1;            // scene scale relative to viewport
+  let dpr = 1;
+
+  // Scene rotation
+  let sceneAngle = -Math.PI / 2; // start so the marker ring reads like a clock face
+  let autoSpin = true;
+  let dragging = false;
+  let lastPointerX = 0;
+  const AUTO_SPIN_SPEED = 0.00004; // rad per ms, slow clockwise
+
+  // ---- Stars -----------------------------------------------------------
+  const STAR_COUNT = 420;
+  const stars = [];
+
+  function makeStar(cx, cy, minR, maxR) {
+    const a = Math.random() * TAU;
+    const r = minR + Math.random() * (maxR - minR);
+    return {
+      a,
+      r,
+      x: cx + Math.cos(a) * r,
+      y: cy + Math.sin(a) * r,
+      size: 0.4 + Math.random() * 1.5,
+      baseAlpha: 0.25 + Math.random() * 0.65,
+      twinkleSpeed: 0.4 + Math.random() * 2.2,
+      twinklePhase: Math.random() * TAU,
+      hueShift: Math.random()
+    };
+  }
+
+  function initStars() {
+    stars.length = 0;
+    const maxR = Math.hypot(W, H) * 0.75;
+    for (let i = 0; i < STAR_COUNT; i++) {
+      stars.push(makeStar(CX, CY, scale * 0.9, maxR));
+    }
+  }
+
+  // ---- Nebulae ---------------------------------------------------------
+  const nebulae = [];
+
+  function initNebulae() {
+    nebulae.length = 0;
+    const palettes = [
+      ["rgba(120, 40, 200, ", "rgba(60, 20, 140, "],
+      ["rgba(20, 90, 220, ", "rgba(10, 40, 120, "],
+      ["rgba(220, 40, 120, ", "rgba(120, 15, 70, "],
+      ["rgba(20, 170, 180, ", "rgba(10, 70, 90, "]
+    ];
+    const count = 7;
+    for (let i = 0; i < count; i++) {
+      const pal = palettes[i % palettes.length];
+      const a = Math.random() * TAU;
+      const dist = (0.15 + Math.random() * 0.45) * Math.max(W, H);
+      nebulae.push({
+        x: CX + Math.cos(a) * dist,
+        y: CY + Math.sin(a) * dist,
+        r: (0.18 + Math.random() * 0.28) * Math.max(W, H),
+        core: pal[0],
+        edge: pal[1],
+        alpha: 0.16 + Math.random() * 0.22,
+        drift: (Math.random() - 0.5) * 0.00006,
+        driftPhase: Math.random() * TAU,
+        baseA: a,
+        baseDist: dist
+      });
+    }
+  }
+
+  // ---- Accretion filaments --------------------------------------------
+  const FILAMENT_GROUPS = 3;
+  const FILAMENTS_PER_GROUP = 16;
+  const filaments = [];
+
+  function initFilaments() {
+    filaments.length = 0;
+    for (let g = 0; g < FILAMENT_GROUPS; g++) {
+      for (let i = 0; i < FILAMENTS_PER_GROUP; i++) {
+        filaments.push({
+          group: g,
+          baseR: scale * (1.28 + g * 0.16 + Math.random() * 0.1),
+          start: Math.random() * TAU,
+          sweep: 0.35 + Math.random() * 1.15,
+          width: 0.5 + Math.random() * 1.1,
+          alpha: 0.12 + Math.random() * 0.4,
+          speed: (0.10 + Math.random() * 0.22) / (1 + g * 0.6),
+          hue: [28, 12, 45][g] + Math.random() * 22
+        });
+      }
+    }
+  }
+
+  // ---- Sparks ----------------------------------------------------------
+  const SPARK_COUNT = 26;
+  const sparks = [];
+
+  function resetSpark(s, randomT) {
+    const t = randomT ? Math.random() : 0;
+    const a = Math.random() * TAU;
+    const life = 1200 + Math.random() * 1800;
+    s.angle = a;
+    s.speed = 0.0012 + Math.random() * 0.0032;
+    s.r0 = scale * (1.05 + Math.random() * 0.35);
+    s.r1 = s.r0 + scale * (0.25 + Math.random() * 0.9);
+    s.life = life;
+    s.age = t * life;
+  }
+
+  function initSparks() {
+    sparks.length = 0;
+    for (let i = 0; i < SPARK_COUNT; i++) {
+      const s = {};
+      resetSpark(s, true);
+      sparks.push(s);
+    }
+  }
+
+  // ---- Echo trails -----------------------------------------------------
+  const echo = {
+    hour: [],
+    minute: [],
+    second: []
+  };
+  const ECHO_MAX = 90;      // samples kept per hand
+  const ECHO_SAMPLE_MS = 100;
+
+  let lastEchoSample = 0;
+
+  function pushEcho(now, hours, minutes, seconds) {
+    if (now - lastEchoSample < ECHO_SAMPLE_MS) return;
+    lastEchoSample = now;
+    const sample = (hand, frac) => {
+      const arr = echo[hand];
+      arr.push(frac);
+      if (arr.length > ECHO_MAX) arr.shift();
+    };
+    sample("hour", hours);
+    sample("minute", minutes);
+    sample("second", seconds);
+  }
+
+  // ---- Hand definitions ------------------------------------------------
+  const hands = [
+    { key: "hour",   color: COLOR.hour,   unit: 12,  width: 5.5, glow: 26, orbit: 0.46 },
+    { key: "minute", color: COLOR.minute, unit: 60,  width: 4,   glow: 22, orbit: 0.60 },
+    { key: "second", color: COLOR.second, unit: 60,  width: 2.6, glow: 18, orbit: 0.74 }
+  ];
+
+  // ---- Layout metrics --------------------------------------------------
+  function computeMetrics() {
+    W = window.innerWidth;
+    H = window.innerHeight;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    canvas.style.width = W + "px";
+    canvas.style.height = H + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    CX = W / 2;
+    CY = H / 2;
+    scale = Math.min(W, H) * 0.5;
+
+    initStars();
+    initNebulae();
+    initFilaments();
+    for (const s of sparks) resetSpark(s, true);
+  }
+
+  // ---- Drawing helpers -------------------------------------------------
+
+  function drawBackground(now) {
+    // Radial gradient: deep purple edges to near-black at center
+    const g = ctx.createRadialGradient(CX, CY, 0, CX, CY, Math.hypot(CX, CY));
+    g.addColorStop(0, "#04030a");
+    g.addColorStop(0.35, "#0b0620");
+    g.addColorStop(0.7, "#1c0f3a");
+    g.addColorStop(1, "#2a1052");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  function drawNebulae(now) {
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    for (const n of nebulae) {
+      const wob = reducedMotion ? 0 : Math.sin(now * n.drift * 1000 + n.driftPhase) * 18;
+      const x = n.x + Math.cos(n.baseA + now * n.drift) * wob;
+      const y = n.y + Math.sin(n.baseA + now * n.drift) * wob;
+      const g = ctx.createRadialGradient(x, y, 0, x, y, n.r);
+      g.addColorStop(0, n.core + (n.alpha) + ")");
+      g.addColorStop(0.55, n.edge + (n.alpha * 0.6) + ")");
+      g.addColorStop(1, n.edge + "0)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(x, y, n.r, 0, TAU);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // Radial stretching of stars close to the black hole: gravitational
+  // distortion pulls stars near the horizon into short radial streaks.
+  function drawStars(now) {
+    const horizon = scale * 0.92;   // just outside the photon rings
+    const stretchZone = scale * 2.4;
+    ctx.save();
+    for (const st of stars) {
+      // Orbit very slowly with the scene for a living sky (skip when reduced motion)
+      let a = st.a;
+      if (!reducedMotion) a += now * 0.0000035;
+
+      let x = CX + Math.cos(a) * st.r;
+      let y = CY + Math.sin(a) * st.r;
+
+      const dx = x - CX;
+      const dy = y - CY;
+      const dist = Math.hypot(dx, dy);
+
+      const tw = reducedMotion
+        ? 1
+        : 0.65 + 0.35 * Math.sin(now * 0.001 * st.twinkleSpeed + st.twinklePhase);
+      const alpha = st.baseAlpha * tw;
+
+      let hue = st.hueShift;
+      const tint = hue < 0.55
+        ? "rgba(235, 238, 255, "
+        : hue < 0.8 ? "rgba(255, 230, 200, " : "rgba(200, 220, 255, ";
+
+      if (dist < stretchZone && dist > horizon * 0.4) {
+        // Stretch factor peaks near the horizon and fades with distance
+        const closeness = 1 - Math.max(0, (dist - horizon) / (stretchZone - horizon));
+        const stretch = 1 + closeness * closeness * 9;
+        const ux = dx / dist;
+        const uy = dy / dist;
+        const half = st.size * stretch * 0.5;
+        ctx.strokeStyle = tint + alpha + ")";
+        ctx.lineWidth = Math.max(0.4, st.size * 0.8);
+        ctx.beginPath();
+        ctx.moveTo(x - ux * half, y - uy * half);
+        ctx.lineTo(x + ux * half, y + uy * half);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = tint + alpha + ")";
+        ctx.beginPath();
+        ctx.arc(x, y, st.size * 0.55, 0, TAU);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawHourMarks() {
+    const rOuter = scale * 0.95;
+    const rInner = scale * 0.88;
+    ctx.save();
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.75)";
+    ctx.lineWidth = 2;
+    ctx.lineCap = "round";
+    ctx.shadowColor = "rgba(180, 190, 255, 0.8)";
+    ctx.shadowBlur = 6;
+    for (let i = 0; i < 12; i++) {
+      const a = i * HOUR_ANGLE;
+      const c = Math.cos(a), s = Math.sin(a);
+      ctx.beginPath();
+      ctx.moveTo(CX + c * rInner, CY + s * rInner);
+      ctx.lineTo(CX + c * rOuter, CY + s * rOuter);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawBlackHole() {
+    const coreR = scale * 0.34;
+
+    // Soft ambient glow around the shadow
+    ctx.save();
+    const glow = ctx.createRadialGradient(CX, CY, coreR * 0.9, CX, CY, coreR * 2.1);
+    glow.addColorStop(0, "rgba(70, 30, 120, 0.35)");
+    glow.addColorStop(1, "rgba(70, 30, 120, 0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(CX, CY, coreR * 2.1, 0, TAU);
+    ctx.fill();
+    ctx.restore();
+
+    // Event horizon: solid black disc
+    ctx.save();
+    ctx.fillStyle = "#000000";
+    ctx.beginPath();
+    ctx.arc(CX, CY, coreR, 0, TAU);
+    ctx.fill();
+    ctx.restore();
+
+    // Photon rings: thin bright circles hugging the shadow
+    ctx.save();
+    const rings = [
+      { r: coreR * 1.03, w: 2.2, color: "rgba(255, 244, 214, 0.95)", blur: 22 },
+      { r: coreR * 1.09, w: 1.4, color: "rgba(255, 196, 110, 0.85)", blur: 18 },
+      { r: coreR * 1.16, w: 1.0, color: "rgba(255, 140, 200, 0.7)",  blur: 14 },
+      { r: coreR * 1.24, w: 0.8, color: "rgba(140, 200, 255, 0.55)", blur: 10 }
+    ];
+    for (const ring of rings) {
+      ctx.shadowColor = ring.color;
+      ctx.shadowBlur = ring.blur;
+      ctx.strokeStyle = ring.color;
+      ctx.lineWidth = ring.w;
+      ctx.beginPath();
+      ctx.arc(CX, CY, ring.r, 0, TAU);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawAccretionDisk(now) {
+    ctx.save();
+    ctx.lineCap = "round";
+    for (const f of filaments) {
+      const rot = reducedMotion ? 0 : now * 0.001 * f.speed;
+      const a0 = f.start + rot * (f.group % 2 === 0 ? 1 : -0.7);
+      const a1 = a0 + f.sweep;
+      const r = f.baseR;
+
+      const grad = ctx.createLinearGradient(
+        CX + Math.cos(a0) * r, CY + Math.sin(a0) * r,
+        CX + Math.cos(a1) * r, CY + Math.sin(a1) * r
+      );
+      grad.addColorStop(0, `hsla(${f.hue}, 95%, 62%, 0)`);
+      grad.addColorStop(0.5, `hsla(${f.hue}, 95%, 64%, ${f.alpha})`);
+      grad.addColorStop(1, `hsla(${f.hue}, 95%, 62%, 0)`);
+
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = f.width;
+      ctx.shadowColor = `hsla(${f.hue}, 95%, 60%, ${f.alpha})`;
+      ctx.shadowBlur = 8;
+      ctx.beginPath();
+      ctx.arc(CX, CY, r, a0, a1);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawSparks(now) {
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    for (const s of sparks) {
+      if (!reducedMotion) s.age += 16;
+      if (s.age >= s.life) resetSpark(s, false);
+      const t = s.age / s.life;
+      const a = s.angle + (reducedMotion ? 0 : now * 0.001 * s.speed);
+      const r = s.r0 + (s.r1 - s.r0) * t;
+      const x = CX + Math.cos(a) * r;
+      const y = CY + Math.sin(a) * r;
+      const alpha = Math.sin(t * Math.PI) * 0.85;
+      ctx.fillStyle = `rgba(255, 210, 150, ${alpha})`;
+      ctx.shadowColor = "rgba(255, 190, 120, 0.9)";
+      ctx.shadowBlur = 8;
+      ctx.beginPath();
+      ctx.arc(x, y, 1.4, 0, TAU);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // Time fractions (0..1) for each hand
+  function timeFractions(now) {
+    const d = new Date(now);
+    const ms = d.getMilliseconds();
+    const s = d.getSeconds() + ms / 1000;
+    const m = d.getMinutes() + s / 60;
+    const h = (d.getHours() % 12) + m / 60;
+    return {
+      hour: h / 12,
+      minute: m / 60,
+      second: s / 60
+    };
+  }
+
+  function drawEcho(key, color, orbitR) {
+    const arr = echo[key];
+    if (arr.length < 2) return;
+    ctx.save();
+    ctx.lineCap = "round";
+    for (let i = 1; i < arr.length; i++) {
+      const t = i / arr.length;
+      const a0 = arr[i - 1] * TAU;
+      const a1 = arr[i] * TAU;
+      const alpha = 0.04 + t * 0.30;
+      ctx.strokeStyle = color;
+      ctx.globalAlpha = alpha;
+      ctx.lineWidth = 1 + t * 2.4;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 6 * t;
+      ctx.beginPath();
+      ctx.arc(CX, CY, orbitR, a0, a1);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawHand(hand, frac, now) {
+    const orbitR = scale * hand.orbit;
+    const spokeInner = scale * 0.34;   // photon-ring edge
+    const angle = frac * TAU;
+    const c = Math.cos(angle), s = Math.sin(angle);
+    const tipX = CX + c * orbitR;
+    const tipY = CY + s * orbitR;
+
+    // Echo trail behind the hand
+    drawEcho(hand.key, hand.color, orbitR);
+
+    ctx.save();
+
+    // Glowing arc path: a short arc leading the tip
+    const arcLen = hand.key === "hour" ? 0.55 : hand.key === "minute" ? 0.35 : 0.22;
+    const grad = ctx.createLinearGradient(
+      CX + Math.cos(angle - arcLen) * orbitR, CY + Math.sin(angle - arcLen) * orbitR,
+      tipX, tipY
+    );
+    grad.addColorStop(0, hand.color + "00");
+    grad.addColorStop(1, hand.color + "ff");
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = hand.width;
+    ctx.lineCap = "round";
+    ctx.shadowColor = hand.color;
+    ctx.shadowBlur = hand.glow;
+    ctx.beginPath();
+    ctx.arc(CX, CY, orbitR, angle - arcLen, angle);
+    ctx.stroke();
+
+    // Spoke from the photon ring to the orbit
+    const spokeGrad = ctx.createLinearGradient(
+      CX + c * spokeInner, CY + s * spokeInner, tipX, tipY
+    );
+    spokeGrad.addColorStop(0, "rgba(255, 255, 255, 0)");
+    spokeGrad.addColorStop(0.35, hand.color + "aa");
+    spokeGrad.addColorStop(1, hand.color + "ff");
+    ctx.strokeStyle = spokeGrad;
+    ctx.lineWidth = hand.width * 0.7;
+    ctx.shadowBlur = hand.glow * 0.8;
+    ctx.beginPath();
+    ctx.moveTo(CX + c * spokeInner, CY + s * spokeInner);
+    ctx.lineTo(tipX, tipY);
+    ctx.stroke();
+
+    // Beacon at the end of the orbit
+    const pulse = reducedMotion ? 0.5 : 0.5 + 0.5 * Math.sin(now * 0.004);
+    ctx.shadowColor = hand.color;
+    ctx.shadowBlur = hand.glow + 10 * pulse;
+    ctx.fillStyle = hand.color;
+    ctx.beginPath();
+    ctx.arc(tipX, tipY, hand.width * 1.5 + 1.5, 0, TAU);
+    ctx.fill();
+
+    ctx.fillStyle = "rgba(255, 255, 255, 0.95)";
+    ctx.shadowBlur = 6;
+    ctx.beginPath();
+    ctx.arc(tipX, tipY, hand.width * 0.55, 0, TAU);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  // ---- HUD + accessibility --------------------------------------------
+  let lastLabelMinute = -1;
+
+  function updateHud(now) {
+    const d = new Date(now);
+    const pad = (n) => String(n).padStart(2, "0");
+    const text = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    hudTime.textContent = text;
+
+    // Update the accessible label once per minute (real time, not spammy)
+    if (d.getMinutes() !== lastLabelMinute) {
+      lastLabelMinute = d.getMinutes();
+      const h12 = d.getHours() % 12 || 12;
+      const label = `Event Horizon Orbit clock. The time is ${h12} ${pad(d.getMinutes())} ` +
+        `${d.getHours() < 12 ? "AM" : "PM"}. Three glowing hands orbit a black hole: ` +
+        `gold for hours, pink for minutes, cyan for seconds.`;
+      canvas.setAttribute("aria-label", label);
+    }
+  }
+
+  // ---- Scene transform --------------------------------------------------
+  // Mouse dragging rotates the whole scene; auto-spin resumes afterwards.
+  function applySceneRotation() {
+    ctx.translate(CX, CY);
+    ctx.rotate(sceneAngle);
+    ctx.translate(-CX, -CY);
+  }
+
+  // ---- Main loop ---------------------------------------------------------
+  let running = true;
+  let rafId = 0;
+  let lastFrame = performance.now();
+
+  function frame(now) {
+    if (!running) return;
+
+    if (autoSpin && !dragging && !reducedMotion) {
+      sceneAngle += AUTO_SPIN_SPEED * (now - lastFrame);
+    }
+    lastFrame = now;
+
+    const frac = timeFractions(now);
+    if (!reducedMotion) pushEcho(now, frac.hour, frac.minute, frac.second);
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    drawBackground(now);
+    drawNebulae(now);
+    drawStars(now);
+
+    ctx.save();
+    applySceneRotation();
+
+    drawHourMarks();
+    drawAccretionDisk(now);
+    drawSparks(now);
+    drawBlackHole();
+
+    for (const hand of hands) {
+      drawHand(hand, frac[hand.key], now);
+    }
+
+    ctx.restore();
+
+    updateHud(now);
+
+    rafId = requestAnimationFrame(frame);
+  }
+
+  function start() {
+    if (rafId) return;
+    running = true;
+    lastFrame = performance.now();
+    rafId = requestAnimationFrame(frame);
+  }
+
+  function stop() {
+    running = false;
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+  }
+
+  // ---- Pointer interaction ---------------------------------------------
+  canvas.addEventListener("pointerdown", (e) => {
+    dragging = true;
+    lastPointerX = e.clientX;
+    canvas.classList.add("dragging");
+    canvas.setPointerCapture(e.pointerId);
+  });
+
+  canvas.addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - lastPointerX;
+    lastPointerX = e.clientX;
+    sceneAngle += dx * 0.006;
+  });
+
+  function endDrag() {
+    dragging = false;
+    canvas.classList.remove("dragging");
+  }
+
+  canvas.addEventListener("pointerup", endDrag);
+  canvas.addEventListener("pointercancel", endDrag);
+
+  // ---- Lifecycle ---------------------------------------------------------
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      stop();
+    } else {
+      start();
+    }
+  });
+
+  let resizeTimer = 0;
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      computeMetrics();
+    }, 120);
+  });
+
+  computeMetrics();
+  start();
+})();
+</script>
+</body>
+</html>
