@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unrealistic Emoji — Emojis That Don't Exist</title>
+<meta name="description" content="A picker UI full of emojis that do not exist in Unicode. Surreal, melting, cursed, cosmic faces. Click any emoji to copy its SVG.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --ink: #14082B;
+  --bg: #1B0E3D;
+  --bg2: #2A1466;
+  --card: #FDFAFF;
+  --neon: #B388FF;
+  --pink: #FF6EC7;
+  --lime: #C6FF4F;
+  --gold: #FFD93B;
+  --cyan: #6FE7DD;
+  --border: 3px solid var(--ink);
+  --shadow: 6px 6px 0 rgba(0,0,0,.55);
+}
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Space Grotesk', sans-serif;
+  color: var(--card);
+  min-height: 100vh;
+  background:
+    radial-gradient(1200px 600px at 15% -10%, rgba(255,110,199,.25), transparent 60%),
+    radial-gradient(1000px 700px at 90% 10%, rgba(111,231,221,.18), transparent 55%),
+    radial-gradient(900px 700px at 50% 110%, rgba(179,136,255,.28), transparent 60%),
+    linear-gradient(180deg, var(--bg) 0%, var(--bg2) 100%);
+  overflow-x: hidden;
+}
+h1, h2, .logo-type, .pill, .btn { font-family: 'Archivo Black', sans-serif; text-transform: uppercase; letter-spacing: .02em; }
+
+.wrap { max-width: 1180px; margin: 0 auto; padding: 28px 20px 90px; }
+
+/* ---------- Header ---------- */
+.header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 26px; }
+.brand { display: flex; align-items: center; gap: 14px; }
+.brand-face {
+  width: 58px; height: 58px; flex-shrink: 0;
+  border: var(--border); border-radius: 16px;
+  background: var(--gold); box-shadow: var(--shadow);
+  display: grid; place-items: center;
+  transform: rotate(-6deg);
+  animation: wob 3.2s ease-in-out infinite;
+}
+.brand-face svg { width: 40px; height: 40px; }
+@keyframes wob {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(6deg) translateY(-4px); }
+}
+.logo-type { font-size: clamp(1.5rem, 4vw, 2.3rem); line-height: 1.05; }
+.logo-type .glitch { color: var(--pink); }
+.tagline { font-size: .95rem; opacity: .85; margin-top: 4px; }
+.badge {
+  background: var(--lime); color: var(--ink);
+  border: var(--border); box-shadow: var(--shadow);
+  padding: 8px 14px; font-weight: 700; font-size: .85rem;
+  transform: rotate(2deg);
+}
+
+/* ---------- Controls ---------- */
+.controls { display: flex; flex-direction: column; gap: 14px; margin-bottom: 26px; }
+.search-row { display: flex; gap: 12px; flex-wrap: wrap; }
+.search {
+  flex: 1; min-width: 220px;
+  background: rgba(255,255,255,.1);
+  border: var(--border); box-shadow: var(--shadow);
+  padding: 13px 16px; font: 700 1rem 'Space Grotesk', sans-serif;
+  color: var(--card); outline: none;
+}
+.search::placeholder { color: rgba(253,250,255,.55); }
+.search:focus { background: rgba(255,255,255,.18); }
+.btn {
+  cursor: pointer; border: var(--border); box-shadow: var(--shadow);
+  padding: 13px 20px; font-size: .95rem; color: var(--ink);
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+.btn:hover { transform: translate(2px, 2px); box-shadow: 4px 4px 0 rgba(0,0,0,.55); }
+.btn:active { transform: translate(6px, 6px); box-shadow: 0 0 0 rgba(0,0,0,.55); }
+.btn-chaos { background: var(--pink); }
+.pills { display: flex; gap: 10px; flex-wrap: wrap; }
+.pill {
+  cursor: pointer; user-select: none;
+  border: var(--border); padding: 8px 16px; font-size: .85rem;
+  background: rgba(255,255,255,.08); color: var(--card);
+  transition: transform .12s ease;
+}
+.pill:hover { transform: translateY(-2px); }
+.pill.active { background: var(--cyan); color: var(--ink); box-shadow: var(--shadow); }
+
+/* ---------- Grid ---------- */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 18px; }
+.card {
+  background: var(--card); color: var(--ink);
+  border: var(--border); box-shadow: var(--shadow);
+  padding: 16px 12px 12px; text-align: center; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.card:hover { transform: translate(-2px, -4px) rotate(-1.5deg); box-shadow: 9px 10px 0 rgba(0,0,0,.55); }
+.card:hover .emo { animation: jiggle .45s ease-in-out infinite; }
+@keyframes jiggle {
+  0%, 100% { transform: rotate(-5deg) scale(1.06); }
+  50% { transform: rotate(5deg) scale(1.1); }
+}
+.emo { width: var(--emo-size, 76px); height: var(--emo-size, 76px); }
+.emo svg { width: 100%; height: 100%; display: block; }
+.emo-name { font-weight: 700; font-size: .88rem; line-height: 1.25; }
+.emo-cat { font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; opacity: .55; }
+.empty {
+  grid-column: 1 / -1; text-align: center; padding: 60px 20px;
+  border: 3px dashed rgba(253,250,255,.4); font-weight: 700;
+}
+
+/* ---------- Footer ---------- */
+.foot { margin-top: 40px; text-align: center; font-size: .9rem; opacity: .8; }
+.foot b { color: var(--gold); }
+
+/* ---------- Toast ---------- */
+.toast {
+  position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(140%);
+  background: var(--lime); color: var(--ink);
+  border: var(--border); box-shadow: var(--shadow);
+  padding: 12px 22px; font-weight: 700; z-index: 50;
+  transition: transform .3s cubic-bezier(.2, 1.4, .4, 1);
+  display: flex; align-items: center; gap: 10px;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+.toast svg { width: 26px; height: 26px; }
+
+@media (max-width: 560px) {
+  .grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; }
+  :root { --shadow: 4px 4px 0 rgba(0,0,0,.55); }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="header">
+    <div class="brand">
+      <div class="brand-face" id="brandFace"></div>
+      <div>
+        <h1 class="logo-type">Unrealistic <span class="glitch">Emoji</span></h1>
+        <p class="tagline">Every emoji here is fake. None of them exist in Unicode. That's the point.</p>
+      </div>
+    </div>
+    <div class="badge">100% NOT REAL</div>
+  </header>
+
+  <section class="controls">
+    <div class="search-row">
+      <input class="search" id="search" type="text" placeholder="Search the impossible… (melt, void, triple)" autocomplete="off">
+      <button class="btn btn-chaos" id="chaosBtn">CHAOS ⟳</button>
+    </div>
+    <div class="pills" id="pills"></div>
+  </section>
+
+  <main class="grid" id="grid"></main>
+
+  <footer class="foot">
+    Click any face to copy its <b>SVG code</b>. These are hand-drawn impossibilities —<br>
+    melting smileys, triple-eyed grinners, cosmic voids and other emoji that will never ship.
+  </footer>
+
+</div>
+
+<div class="toast" id="toast"><span id="toastFace"></span><span id="toastText">Copied!</span></div>
+
+<script>
+const CATEGORIES = ['All', 'Melting', 'Cosmic', 'Cursed', 'Geometry', 'Creatures'];
+
+const EMOJI = [
+  { name: 'Melting Grin', cat: 'Melting', tags: 'melt drip smile hot',
+    svg: `<path d="M32 5c14 0 24 9 24 22 0 4-1 8-3 11 3 1 4 5 1 6-2 1-4-1-5-3-2 3-4 5-7 7 2 2 1 5-2 5s-4-2-4-4c-2 1-3 1-4 1v7c0 3-5 3-5 0v-8C18 46 8 38 8 27 8 14 18 5 32 5z" fill="#FFD93B" stroke="#14082B" stroke-width="2.5"/><circle cx="24" cy="27" r="3.2" fill="#14082B"/><circle cx="40" cy="27" r="3.2" fill="#14082B"/><path d="M21 36q11 9 22 0" stroke="#14082B" stroke-width="3.2" fill="none" stroke-linecap="round"/>` },
+  { name: 'Melting Sob', cat: 'Melting', tags: 'melt drip cry sad tears',
+    svg: `<path d="M32 5c14 0 24 9 24 22 0 5-1 9-3 12 3 1 4 5 1 6-2 1-4-1-5-3-2 3-4 5-7 7 2 2 1 5-2 5s-4-2-4-4v-3C18 46 8 38 8 27 8 14 18 5 32 5z" fill="#6FE7DD" stroke="#14082B" stroke-width="2.5"/><path d="M20 26q3 4 0 8M28 26q3 4 0 8" stroke="#14082B" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="42" cy="27" r="3.2" fill="#14082B"/><path d="M23 40q9 5 18-1" stroke="#14082B" stroke-width="3.2" fill="none" stroke-linecap="round"/>` },
+  { name: 'Lava Drip', cat: 'Melting', tags: 'melt fire lava hot drip',
+    svg: `<path d="M32 5c14 0 24 9 24 22 0 4-1 8-3 11 3 1 4 5 1 6-2 1-4-1-5-3-2 3-5 5-8 7 2 2 1 5-2 5s-4-2-4-4v-4C18 44 8 37 8 27 8 14 18 5 32 5z" fill="#FF7A3B" stroke="#14082B" stroke-width="2.5"/><path d="M14 20q8-9 20-7" stroke="#FFE066" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="24" cy="28" r="3.2" fill="#14082B"/><circle cx="40" cy="28" r="3.2" fill="#14082B"/><path d="M24 37h16" stroke="#14082B" stroke-width="3.2" stroke-linecap="round"/>` },
+  { name: 'Puddle Face', cat: 'Melting', tags: 'melt puddle flat gone',
+    svg: `<ellipse cx="32" cy="46" rx="26" ry="12" fill="#9BE7FF" stroke="#14082B" stroke-width="2.5"/><circle cx="23" cy="42" r="2.8" fill="#14082B"/><circle cx="37" cy="41" r="2.8" fill="#14082B"/><path d="M24 50q6 4 12 0" stroke="#14082B" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M28 16q4-8 8 0" stroke="#9BE7FF" stroke-width="4" fill="none" stroke-linecap="round"/>` },
+  { name: 'Upside Melt', cat: 'Melting', tags: 'melt upside down weird drip',
+    svg: `<g transform="rotate(180 32 32)"><path d="M32 8c13 0 22 8 22 20 0 4-1 7-3 10 3 1 3 4 1 5-2 1-4-1-4-3-2 3-4 4-7 6 2 2 1 4-2 4-2 0-3-2-3-3v-6C19 40 10 33 10 28 10 16 19 8 32 8z" fill="#C6FF4F" stroke="#14082B" stroke-width="2.5"/><circle cx="24" cy="26" r="3" fill="#14082B"/><circle cx="40" cy="26" r="3" fill="#14082B"/><path d="M23 36q9-7 18 0" stroke="#14082B" stroke-width="3" fill="none" stroke-linecap="round"/></g>` },
+  { name: 'Galaxy Gaze', cat: 'Cosmic', tags: 'cosmic space stars galaxy void',
+    svg: `<circle cx="32" cy="32" r="26" fill="#241A5E" stroke="#14082B" stroke-width="2.5"/><circle cx="20" cy="18" r="1.6" fill="#fff"/><circle cx="44" cy="14" r="1.2" fill="#fff"/><circle cx="50" cy="30" r="1.4" fill="#FFD93B"/><circle cx="14" cy="36" r="1.2" fill="#fff"/><circle cx="24" cy="30" r="4" fill="#fff"/><circle cx="24" cy="30" r="1.6" fill="#14082B"/><circle cx="41" cy="30" r="4" fill="#fff"/><circle cx="41" cy="30" r="1.6" fill="#14082B"/><path d="M22 43q10 7 20 0" stroke="#B388FF" stroke-width="3" fill="none" stroke-linecap="round"/>` },
+  { name: 'Planet Ring', cat: 'Cosmic', tags: 'cosmic planet ring saturn space',
+    svg: `<circle cx="32" cy="32" r="20" fill="#FF90E8" stroke="#14082B" stroke-width="2.5"/><ellipse cx="32" cy="34" rx="30" ry="8" fill="none" stroke="#FFD93B" stroke-width="4" transform="rotate(-18 32 34)"/><circle cx="26" cy="28" r="3" fill="#14082B"/><circle cx="39" cy="28" r="3" fill="#14082B"/><path d="M26 39q6 4 12 0" stroke="#14082B" stroke-width="3" fill="none" stroke-linecap="round"/>` },
+  { name: 'Moon Drip', cat: 'Cosmic', tags: 'cosmic moon night melt drip',
+    svg: `<path d="M40 6a26 26 0 1 0 0 52 20 20 0 1 1 0-52z" fill="#FFF3C4" stroke="#14082B" stroke-width="2.5" transform="rotate(-12 32 32)"/><circle cx="24" cy="26" r="3" fill="#14082B"/><circle cx="34" cy="30" r="3" fill="#14082B"/><path d="M22 40q7 5 14 1" stroke="#14082B" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="18" cy="14" r="1.5" fill="#fff"/><circle cx="54" cy="46" r="1.5" fill="#fff"/>` },
+  { name: 'Comet Panic', cat: 'Cosmic', tags: 'cosmic comet fast panic speed',
+    svg: `<circle cx="38" cy="36" r="18" fill="#FF6EC7" stroke="#14082B" stroke-width="2.5"/><path d="M22 30 6 24M22 36 4 36M22 42 8 48" stroke="#FFD93B" stroke-width="4" stroke-linecap="round"/><circle cx="33" cy="33" r="3.4" fill="#14082B"/><circle cx="44" cy="33" r="3.4" fill="#14082B"/><ellipse cx="38" cy="44" rx="5" ry="3.6" fill="#14082B"/>` },
+  { name: 'Black Hole', cat: 'Cosmic', tags: 'cosmic void black hole space dark',
+    svg: `<circle cx="32" cy="32" r="27" fill="#14082B" stroke="#B388FF" stroke-width="2.5"/><ellipse cx="32" cy="32" rx="26" ry="7" fill="none" stroke="#FF90E8" stroke-width="3" transform="rotate(-24 32 32)"/><circle cx="32" cy="32" r="11" fill="#0A0420"/><circle cx="28" cy="29" r="2.4" fill="#fff"/><circle cx="37" cy="29" r="2.4" fill="#fff"/>` },
+  { name: 'Triple Eye', cat: 'Cursed', tags: 'cursed three eyes weird extra',
+    svg: `<circle cx="32" cy="32" r="26" fill="#C6FF4F" stroke="#14082B" stroke-width="2.5"/><circle cx="21" cy="28" r="3.4" fill="#14082B"/><circle cx="43" cy="28" r="3.4" fill="#14082B"/><circle cx="32" cy="17" r="3.4" fill="#14082B"/><path d="M20 42q12 10 24 0" stroke="#14082B" stroke-width="3.4" fill="none" stroke-linecap="round"/>` },
+  { name: 'Tooth Grin', cat: 'Cursed', tags: 'cursed tooth teeth grin weird',
+    svg: `<circle cx="32" cy="32" r="26" fill="#FFD93B" stroke="#14082B" stroke-width="2.5"/><circle cx="22" cy="26" r="3" fill="#14082B"/><circle cx="42" cy="26" r="3" fill="#14082B"/><rect x="20" y="36" width="24" height="12" rx="4" fill="#fff" stroke="#14082B" stroke-width="2.5"/><path d="M32 36v12" stroke="#14082B" stroke-width="2.5"/>` },
+  { name: 'Fork Tongue', cat: 'Cursed', tags: 'cursed tongue snake fork weird',
+    svg: `<circle cx="32" cy="30" r="24" fill="#FF90E8" stroke="#14082B" stroke-width="2.5"/><circle cx="23" cy="25" r="3.2" fill="#14082B"/><circle cx="41" cy="25" r="3.2" fill="#14082B"/><path d="M30 40v10m0 0-5 6m5-6 5 6" stroke="#FF3B6B" stroke-width="3.4" fill="none" stroke-linecap="round"/><circle cx="23" cy="36" r="2.6" fill="#14082B"/><circle cx="41" cy="36" r="2.6" fill="#14082B"/>` },
+  { name: 'Spiral Eyes', cat: 'Cursed', tags: 'cursed hypnotic spiral dizzy hypno',
+    svg: `<circle cx="32" cy="32" r="26" fill="#B388FF" stroke="#14082B" stroke-width="2.5"/><path d="M24 26a4 4 0 1 1-4 4 7 7 0 1 1 10-5" fill="none" stroke="#14082B" stroke-width="2.6" stroke-linecap="round"/><path d="M44 26a4 4 0 1 0 4 4 7 7 0 1 0-10-5" fill="none" stroke="#14082B" stroke-width="2.6" stroke-linecap="round"/><path d="M23 43q9 6 18 0" stroke="#14082B" stroke-width="3.2" fill="none" stroke-linecap="round"/>` },
+  { name: 'Too Many Teeth', cat: 'Cursed', tags: 'cursed teeth grin smile wide',
+    svg: `<circle cx="32" cy="32" r="26" fill="#6FE7DD" stroke="#14082B" stroke-width="2.5"/><circle cx="21" cy="24" r="3" fill="#14082B"/><circle cx="43" cy="24" r="3" fill="#14082B"/><rect x="15" y="35" width="34" height="15" rx="5" fill="#fff" stroke="#14082B" stroke-width="2.5"/><path d="M22 35v15M29 35v15M36 35v15M43 35v15" stroke="#14082B" stroke-width="2.2"/>` },
+  { name: 'Eye Stack', cat: 'Cursed', tags: 'cursed eyes many stack weird',
+    svg: `<circle cx="32" cy="32" r="26" fill="#FFB35C" stroke="#14082B" stroke-width="2.5"/><ellipse cx="24" cy="20" rx="6" ry="4.4" fill="#fff" stroke="#14082B" stroke-width="2"/><ellipse cx="40" cy="20" rx="6" ry="4.4" fill="#fff" stroke="#14082B" stroke-width="2"/><ellipse cx="32" cy="32" rx="7" ry="5" fill="#fff" stroke="#14082B" stroke-width="2"/><circle cx="24" cy="20" r="1.8" fill="#14082B"/><circle cx="40" cy="20" r="1.8" fill="#14082B"/><circle cx="32" cy="32" r="2.2" fill="#14082B"/><path d="M26 46q6 3 12 0" stroke="#14082B" stroke-width="3" fill="none" stroke-linecap="round"/>` },
+  { name: 'Cube Smiley', cat: 'Geometry', tags: 'geometry square cube block',
+    svg: `<rect x="8" y="8" width="48" height="48" rx="6" fill="#FFD93B" stroke="#14082B" stroke-width="2.5"/><rect x="20" y="22" width="7" height="7" fill="#14082B"/><rect x="37" y="22" width="7" height="7" fill="#14082B"/><rect x="20" y="40" width="24" height="5" fill="#14082B"/>` },
+  { name: 'Diamond Daze', cat: 'Geometry', tags: 'geometry diamond gem shape',
+    svg: `<path d="M32 4 60 32 32 60 4 32z" fill="#6FE7DD" stroke="#14082B" stroke-width="2.5"/><circle cx="24" cy="28" r="3.2" fill="#14082B"/><circle cx="40" cy="28" r="3.2" fill="#14082B"/><path d="M24 40l8 6 8-6" stroke="#14082B" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` },
+  { name: 'Triangle Trouble', cat: 'Geometry', tags: 'geometry triangle sharp angry',
+    svg: `<path d="M32 6 58 54H6z" fill="#FF6EC7" stroke="#14082B" stroke-width="2.5" stroke-linejoin="round"/><circle cx="25" cy="36" r="3" fill="#14082B"/><circle cx="39" cy="36" r="3" fill="#14082B"/><path d="M26 46h12" stroke="#14082B" stroke-width="3.2" stroke-linecap="round"/><path d="M20 30l8 3M44 30l-8 3" stroke="#14082B" stroke-width="3" stroke-linecap="round"/>` },
+  { name: 'Hex Hobble', cat: 'Geometry', tags: 'geometry hexagon shape weird',
+    svg: `<path d="M32 4 56 18v28L32 60 8 46V18z" fill="#C6FF4F" stroke="#14082B" stroke-width="2.5" stroke-linejoin="round"/><circle cx="24" cy="28" r="3.2" fill="#14082B"/><circle cx="40" cy="28" r="3.2" fill="#14082B"/><path d="M22 40q10 7 20 0" stroke="#14082B" stroke-width="3.2" fill="none" stroke-linecap="round"/>` },
+  { name: 'Ghost Puddle', cat: 'Creatures', tags: 'ghost creature melt boo spooky',
+    svg: `<path d="M32 6c12 0 20 9 20 21v22c0 4-5 5-7 2-2 3-6 3-8 0-2 3-6 3-8 0-2 3-7 2-7-2V27C22 15 20 6 32 6z" fill="#FDFAFF" stroke="#14082B" stroke-width="2.5"/><circle cx="26" cy="27" r="3" fill="#14082B"/><circle cx="39" cy="27" r="3" fill="#14082B"/><ellipse cx="32" cy="36" rx="4" ry="5" fill="#14082B"/>` },
+  { name: 'Alien Triple', cat: 'Creatures', tags: 'alien creature space three eyes',
+    svg: `<path d="M32 6c13 0 22 10 22 22 0 10-10 22-22 22S10 38 10 28C10 16 19 6 32 6z" fill="#9BE86B" stroke="#14082B" stroke-width="2.5"/><path d="M24 8 20 2M40 8l4-6" stroke="#14082B" stroke-width="2.6" stroke-linecap="round"/><circle cx="20" cy="28" r="3.4" fill="#14082B"/><circle cx="44" cy="28" r="3.4" fill="#14082B"/><circle cx="32" cy="19" r="3.4" fill="#14082B"/><path d="M26 41q6 3 12 0" stroke="#14082B" stroke-width="3" fill="none" stroke-linecap="round"/>` },
+  { name: 'Blob Trio', cat: 'Creatures', tags: 'blob creature trio stack cute',
+    svg: `<circle cx="18" cy="24" r="11" fill="#FF90E8" stroke="#14082B" stroke-width="2.5"/><circle cx="46" cy="24" r="11" fill="#6FE7DD" stroke="#14082B" stroke-width="2.5"/><ellipse cx="32" cy="44" rx="14" ry="12" fill="#FFD93B" stroke="#14082B" stroke-width="2.5"/><circle cx="15" cy="23" r="2" fill="#14082B"/><circle cx="21" cy="23" r="2" fill="#14082B"/><circle cx="43" cy="23" r="2" fill="#14082B"/><circle cx="49" cy="23" r="2" fill="#14082B"/><circle cx="28" cy="42" r="2.2" fill="#14082B"/><circle cx="36" cy="42" r="2.2" fill="#14082B"/><path d="M28 49q4 3 8 0" stroke="#14082B" stroke-width="2.6" fill="none" stroke-linecap="round"/>` },
+  { name: 'Snail Grin', cat: 'Creatures', tags: 'snail creature slow shell weird',
+    svg: `<circle cx="40" cy="26" r="14" fill="#FFB35C" stroke="#14082B" stroke-width="2.5"/><path d="M40 26a6 6 0 1 0-6 6" fill="none" stroke="#14082B" stroke-width="2.4" stroke-linecap="round"/><path d="M26 40h24c4 0 4 8 0 8H26c-6 0-8-4-14-4" fill="none" stroke="#14082B" stroke-width="2.6" stroke-linecap="round"/><circle cx="36" cy="24" r="2.2" fill="#14082B"/><circle cx="44" cy="24" r="2.2" fill="#14082B"/><path d="M38 30q3 2 6 0" stroke="#14082B" stroke-width="2.2" fill="none" stroke-linecap="round"/>` },
+];
+
+const grid = document.getElementById('grid');
+const pillsEl = document.getElementById('pills');
+const searchEl = document.getElementById('search');
+const toast = document.getElementById('toast');
+const toastText = document.getElementById('toastText');
+const toastFace = document.getElementById('toastFace');
+
+let activeCat = 'All';
+let query = '';
+let order = EMOJI.map((_, i) => i);
+let toastTimer = null;
+
+const fullSvg = inner =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${inner}</svg>`;
+
+document.getElementById('brandFace').innerHTML = fullSvg(EMOJI[0].svg);
+
+function renderPills() {
+  pillsEl.innerHTML = '';
+  CATEGORIES.forEach(cat => {
+    const pill = document.createElement('button');
+    pill.className = 'pill' + (cat === activeCat ? ' active' : '');
+    pill.textContent = cat;
+    pill.addEventListener('click', () => {
+      activeCat = cat;
+      renderPills();
+      renderGrid();
+    });
+    pillsEl.appendChild(pill);
+  });
+}
+
+function renderGrid() {
+  const q = query.trim().toLowerCase();
+  const visible = order.filter(i => {
+    const e = EMOJI[i];
+    const catOk = activeCat === 'All' || e.cat === activeCat;
+    const qOk = !q || e.name.toLowerCase().includes(q) || e.tags.includes(q) || e.cat.toLowerCase().includes(q);
+    return catOk && qOk;
+  });
+
+  grid.innerHTML = '';
+  if (!visible.length) {
+    const empty = document.createElement('div');
+    empty.className = 'empty';
+    empty.textContent = 'No impossible emoji found. Even we couldn\u2019t imagine that one.';
+    grid.appendChild(empty);
+    return;
+  }
+
+  visible.forEach(i => {
+    const e = EMOJI[i];
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML =
+      `<div class="emo">${fullSvg(e.svg)}</div>` +
+      `<div class="emo-name">${e.name}</div>` +
+      `<div class="emo-cat">${e.cat}</div>`;
+    card.addEventListener('click', () => copyEmoji(e));
+    grid.appendChild(card);
+  });
+}
+
+function showToast(e) {
+  toastFace.innerHTML = fullSvg(e.svg);
+  toastText.textContent = `Copied ${e.name}! (it's still not real)`;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+}
+
+function copyEmoji(e) {
+  const code = fullSvg(e.svg);
+  const done = () => showToast(e);
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(code).then(done).catch(() => fallbackCopy(code, done));
+  } else {
+    fallbackCopy(code, done);
+  }
+}
+
+function fallbackCopy(text, done) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); } catch (_) {}
+  document.body.removeChild(ta);
+  done();
+}
+
+searchEl.addEventListener('input', () => {
+  query = searchEl.value;
+  renderGrid();
+});
+
+document.getElementById('chaosBtn').addEventListener('click', () => {
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  renderGrid();
+});
+
+renderPills();
+renderGrid();
+</script>
+</body>
+</html>
